@@ -213,6 +213,13 @@ Wrapper mode checks the session returned by the adapter. It can reconstruct the 
 wrapped output when the session is unavailable, and retains the previous pack reference if Hop started
 the wrapped agent.
 
+Before that project check, wrapper mode discards a stored session that is stale (its last record
+is older than the start of the wrapped child) or unrelated (Hop started the wrapped agent with a
+launch prompt that the stored session does not contain). Such a session is replaced by a pack
+reconstructed from the wrapped output, even if it belongs to another project. The start time keeps
+sub-second precision and is compared with the session time in UTC; a session timestamp without
+fractional seconds counts as stale only when its whole second ends before the child started.
+
 Hop also checks known working-directory options before launching a child, including Codex `-C` /
 `--cd` and OpenCode `--dir`. The check needs a directory from the option, the adapter, or the log.
 A project mismatch exits with code 1 and prevents the fallback launch. With `--force`, Hop warns

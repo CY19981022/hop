@@ -27,6 +27,7 @@ import contextlib
 import json
 import os
 import queue
+import re
 import shutil
 import signal
 import subprocess
@@ -353,6 +354,34 @@ def _load_log_session(agent: str, log: Path, cwd: Path) -> Session | None:
     return None
 
 
+_FRACTIONAL_SECONDS = re.compile(r"\d\d:\d\d:\d\d[.,]\d")
+
+
+def _timestamp_resolution(text: str | None) -> timedelta:
+    """Smallest step the stored timestamp can express: 1 us if it has fractional seconds, else 1 s."""
+    if text and _FRACTIONAL_SECONDS.search(text):
+        return timedelta(microseconds=1)
+    return timedelta(seconds=1)
+
+
+def session_belongs_to_child(session: Session, started: datetime, bootstrap: str | None) -> bool:
+    """False when a stored session is stale (older than the wrapped child) or unrelated to it.
+
+    ``started`` keeps sub-second precision and both timestamps are compared in UTC. A stored
+    timestamp without fractional seconds only says "somewhere in that second", so it counts as
+    older only when its whole second ends before ``started``. A session without a usable
+    timestamp is not treated as stale.
+    """
+    updated = parse_iso(session.updated_at)
+    if updated is not None:
+        updated = updated.astimezone(timezone.utc)
+        started = started.astimezone(timezone.utc)
+        if updated + _timestamp_resolution(session.updated_at) <= started:
+            return False
+    # an unrelated session can be newer than our child
+    return not (bootstrap and find_bootstrap(session.messages) != parse_bootstrap(bootstrap))
+
+
 def session_for_pack(
     agent: str | None,
     cwd: Path,
@@ -476,21 +505,19 @@ def _wrapper(ctx: Ctx, command: list[str]) -> int:
     source_cwd = agent_project_directory(agent, argv[1:], ctx.cwd, force=ctx.args.force)
     bootstrap = None
     while True:
-        started = datetime.now(timezone.utc).replace(microsecond=0)
+        started = datetime.now(timezone.utc)  # full precision: sessions carry milliseconds
         # The target may echo Hop's prompt, including words used by limit detection.
         ignore = [bootstrap] if bootstrap else []
         res = ctx.child(argv, ctx.cwd, agent, kill_grace=ctx.args.kill_grace, ignore=ignore)
         if res.event is None:
             return res.returncode
         loaded = ctx.loader(agent, source_cwd) if agent else None
+        # Drop a stale or unrelated stored session *before* the project check: an old session of
+        # another project must not abort the relay, it is simply not used.
+        if loaded is not None and not session_belongs_to_child(loaded, started, bootstrap):
+            loaded = None
         if loaded is not None and not check_session_project(ctx, loaded):
             return EXIT_ERROR
-        if loaded is not None:
-            updated = parse_iso(loaded.updated_at)
-            if not updated or updated < started:
-                loaded = None  # the newest stored session can still predate the wrapped child
-            elif bootstrap and find_bootstrap(loaded.messages) != parse_bootstrap(bootstrap):
-                loaded = None  # an unrelated session can be newer than our child
         sess = session_for_pack(
             agent,
             source_cwd,

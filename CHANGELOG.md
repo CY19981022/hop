@@ -89,6 +89,13 @@ versioning: [SemVer](https://semver.org/) (pre-1.0: minor versions may break thi
   follow-up question leaves the inherited instruction active.
 
 ### Changed
+- `hop watch` wrapper mode: a stored session that is stale (older than the start of the wrapped child)
+  or unrelated (it does not contain the launch prompt Hop started the wrapped agent with) is now
+  discarded before the project check, and the pack is reconstructed from the wrapped output. Previously
+  an old session of another project made `hop watch` exit 1. A stored session without a usable timestamp
+  is no longer treated as stale. The child start time keeps sub-second precision, and session times are
+  compared in UTC; a session timestamp without fractional seconds counts as stale only when its whole
+  second ends before the child started.
 - Follow-up handoff fixes: a pack given by a relative path to `hop resume --pack` is made absolute, so the
   receiving agent can open it even when it runs in another directory. Both `hop watch` modes and MCP
   `hop_pack` check that the session belongs to the current project (`--force` / MCP `force: true`

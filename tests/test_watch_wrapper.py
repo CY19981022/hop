@@ -11,6 +11,7 @@ import os
 import shutil
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from f_resume_watch_support import isolated_agent_home, timeout_guard  # noqa: F
 from hop.cli import main
 from hop.commands import watch
 from hop.limits import LimitState
+from hop.model import Message, Session
 
 LIMIT = {
     "claude": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
@@ -407,7 +409,8 @@ def test_wrapper_chain_inherits_pack_without_a_second_adapter_log(repo, bindir, 
         agent="claude",
         session_id="initial",
         cwd=str(repo),
-        updated_at=watch.datetime.now(watch.timezone.utc).isoformat(),
+        # written while the wrapped child runs, i.e. after the child started
+        updated_at=(watch.datetime.now(watch.timezone.utc) + timedelta(minutes=5)).isoformat(),
         messages=[Message("user", "Keep the original task through the relay")],
     )
     monkeypatch.setattr(
@@ -507,3 +510,147 @@ def test_pack_only_still_packs_when_the_unused_fallback_selects_another_director
     assert main(args) == 0
     assert len(list((repo / ".hop").glob("pack-*.json"))) == 1
     assert not calls(bindir, "codex")
+
+
+# --------------------------------------------------------- stale / unrelated stored sessions
+
+
+def _iso_utc(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _stored_session(cwd: Path, updated: datetime, goal: str) -> Session:
+    return Session(
+        agent="claude",
+        session_id="stored-" + goal.replace(" ", "-"),
+        cwd=str(cwd),
+        updated_at=_iso_utc(updated),
+        messages=[Message("user", goal)],
+    )
+
+
+def _packed(repo: Path) -> dict:
+    (path,) = (repo / ".hop").glob("pack-*.json")
+    return json.loads(path.read_text())
+
+
+def test_wrapper_drops_a_stale_session_of_another_project_instead_of_failing(
+    repo, bindir, monkeypatch, capsys
+):
+    other = repo.parent / (repo.name + "-other")
+    other.mkdir()
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    stale = _stored_session(
+        other, datetime.now(timezone.utc) - timedelta(hours=2), "Old task in another project"
+    )
+    monkeypatch.setattr(watch, "_load_session", lambda agent, cwd: stale)
+    rc = main(
+        ["watch", "--cwd", str(repo), "--to", "codex", "--on-limit", "switch", "--", "claude"]
+    )
+    assert rc == 0
+    assert calls(bindir, "codex")
+    pack = _packed(repo)
+    assert "Old task in another project" not in json.dumps(pack)
+    assert any("reconstructed by" in w for w in pack["warnings"])
+    assert "No pack written" not in capsys.readouterr().err
+
+
+def test_wrapper_drops_an_unrelated_newer_session_of_another_project(repo, bindir, monkeypatch):
+    """Second hop: the relayed agent was started by Hop, but the adapter's newest session is an
+    unrelated one from another project. It must be dropped, not rejected by the project check."""
+    other = repo.parent / (repo.name + "-other")
+    other.mkdir()
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=True)
+    make_agent(bindir, "gemini", limit=False)
+    initial = _stored_session(
+        repo, datetime.now(timezone.utc) + timedelta(minutes=5), "Keep the original task"
+    )
+    unrelated = _stored_session(
+        other, datetime.now(timezone.utc) + timedelta(hours=1), "Unrelated task elsewhere"
+    )
+
+    def loader(agent, cwd):
+        return {"claude": initial, "codex": unrelated}.get(agent)
+
+    monkeypatch.setattr(watch, "_load_session", loader)
+    rc = main(
+        [
+            "watch",
+            "--cwd",
+            str(repo),
+            "--prefer",
+            "codex,gemini",
+            "--on-limit",
+            "switch",
+            "--",
+            "claude",
+        ]
+    )
+    assert rc == 0
+    (received,) = calls(bindir, "gemini")
+    prompt = received["argv"][-1]
+    md = Path(prompt.split("Hop handoff pack at ", 1)[1].split(" - it holds", 1)[0])
+    pack = json.loads(md.with_suffix(".json").read_text())
+    assert pack["facts"]["goal"] == "Keep the original task"
+    assert Path(pack["parent_pack"]).is_file()
+    for path in (repo / ".hop").glob("pack-*.json"):
+        assert "Unrelated task elsewhere" not in path.read_text()
+
+
+def test_wrapper_still_refuses_a_current_session_of_another_project(repo, bindir, monkeypatch):
+    other = repo.parent / (repo.name + "-other")
+    other.mkdir()
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    current = _stored_session(
+        other, datetime.now(timezone.utc) + timedelta(minutes=5), "Current task elsewhere"
+    )
+    monkeypatch.setattr(watch, "_load_session", lambda agent, cwd: current)
+    rc = main(
+        ["watch", "--cwd", str(repo), "--to", "codex", "--on-limit", "switch", "--", "claude"]
+    )
+    assert rc == 1
+    assert not calls(bindir, "codex")
+    assert not list((repo / ".hop").glob("pack-*.json"))
+
+
+class _FixedClock(datetime):
+    fixed = datetime(2026, 12, 9, 7, 0, 0, 800000, tzinfo=timezone.utc)
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls.fixed if tz is None else cls.fixed.astimezone(tz)
+
+
+@pytest.mark.parametrize(
+    ("updated_at", "used"),
+    [
+        ("2026-12-09T07:00:00.200Z", False),  # same second, 600 ms before the child started
+        ("2026-12-09T15:00:00.200+08:00", False),  # same instant, written with another offset
+        ("2026-12-09T07:00:00.900Z", True),  # same second, after the child started
+        ("2026-12-09T07:00:00Z", True),  # whole-second stamp: could be anywhere in that second
+        ("2026-12-09T06:59:59Z", False),  # whole-second stamp of an earlier second
+    ],
+)
+def test_wrapper_compares_session_age_with_subsecond_precision(
+    repo, bindir, monkeypatch, updated_at, used
+):
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    stored = Session(
+        agent="claude",
+        session_id="stored",
+        cwd=str(repo),
+        updated_at=updated_at,
+        messages=[Message("user", "Goal from the stored session")],
+    )
+    monkeypatch.setattr(watch, "datetime", _FixedClock)
+    monkeypatch.setattr(watch, "_load_session", lambda agent, cwd: stored)
+    rc = main(
+        ["watch", "--cwd", str(repo), "--to", "codex", "--on-limit", "switch", "--", "claude"]
+    )
+    assert rc == 0
+    pack = _packed(repo)
+    assert ("Goal from the stored session" in json.dumps(pack)) is used
