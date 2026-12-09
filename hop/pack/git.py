@@ -147,6 +147,18 @@ def operation_in_progress(cwd: Path) -> str | None:
     return None
 
 
+def _iso_date(s: str) -> str | None:
+    """Normalise git's strict ISO date to ``+HH:MM`` form.
+
+    git >= 2.56 prints ``%aI`` for UTC as ``...Z`` while older versions print ``...+00:00``;
+    the pack always uses the numeric offset so its output does not depend on the git version.
+    """
+    s = s.strip()
+    if not s:
+        return None
+    return s[:-1] + "+00:00" if s.endswith("Z") else s
+
+
 def collect_stashes(cwd: Path) -> list[GitStash]:
     """``git stash list`` (newest first) with a short ``--stat`` for the newest few entries.
 
@@ -161,7 +173,7 @@ def collect_stashes(cwd: Path) -> list[GitStash]:
     for line in out.splitlines():
         f = line.split("\x1f")
         if len(f) == 3 and f[0].startswith("stash@{"):
-            stashes.append(GitStash(ref=f[0], message=f[1], date=f[2] or None))
+            stashes.append(GitStash(ref=f[0], message=f[1], date=_iso_date(f[2])))
         if len(stashes) >= MAX_STASHES:
             break
     for st in stashes[:MAX_STASH_STATS]:
@@ -243,6 +255,6 @@ def collect_git_state(
                 f = line.split("\x1f")
                 if len(f) == 4:
                     st.recent_commits.append(
-                        GitCommit(sha=f[0], subject=f[1], author=f[2], date=f[3])
+                        GitCommit(sha=f[0], subject=f[1], author=f[2], date=_iso_date(f[3]))
                     )
     return st

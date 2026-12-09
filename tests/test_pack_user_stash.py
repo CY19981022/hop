@@ -405,3 +405,18 @@ def test_committed_example_shows_both_new_sections():
     assert [u["turn"] for u in d["user_messages"]] == [1, 2]
     assert d["git"]["stashes"][0]["ref"] == "stash@{0}"
     jsonschema.validate(d, SCHEMA)
+
+
+def test_iso_date_normalises_utc_z_from_newer_git():
+    # git 2.56 prints %aI in UTC as "...Z"; older git prints "+00:00" (CI saw the former)
+    assert pgit._iso_date("2026-12-09T01:54:51Z") == "2026-12-09T01:54:51+00:00"
+    assert pgit._iso_date("2026-12-09T09:54:51+08:00\n") == "2026-12-09T09:54:51+08:00"
+    assert pgit._iso_date("") is None
+
+
+def test_stash_and_commit_dates_use_numeric_offset_in_utc(repo, monkeypatch):
+    monkeypatch.setenv("TZ", "UTC")
+    git(repo, "stash", "push", "-m", "wip")
+    st = collect_git_state(repo)
+    for d in [st.stashes[0].date, *(c.date for c in st.recent_commits)]:
+        assert re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$", d or ""), d
