@@ -51,11 +51,11 @@ def test_no_instruction_at_all_also_drops_a_stale_label(repo):
     assert _inherited(pack_b, repo) == ["Edit the parser", "Run the tests"]
 
 
-def test_ordinary_new_user_turns_drop_the_label(repo):
+def test_read_only_follow_up_keeps_edit_steps_superseded(repo):
     _, md_a, _ = _pack_a(repo)
     pack_b = build_pack(repo, _continuation(repo, md_a, msg("user", "what does it return?")))
-    assert pack_b.latest_instruction is None
-    assert _no_prefix(pack_b.facts.next_steps)
+    assert pack_b.latest_instruction is not None
+    assert SUPERSEDED + "修改文件并提交代码" in pack_b.facts.next_steps
 
 
 def test_demoted_steps_go_in_front_of_the_kept_ones_in_json_order(repo):

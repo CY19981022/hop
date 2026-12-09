@@ -43,6 +43,8 @@ from hop.commands._common import (
     EXIT_ERROR,
     EXIT_NOT_IMPLEMENTED,
     EXIT_OK,
+    AgentProjectMismatch,
+    agent_project_directory,
     err,
     project_mismatch_error,
     same_project,
@@ -65,6 +67,7 @@ from hop.limits import (
     strip_ansi,
 )
 from hop.model import LimitEvent, Message, Session
+from hop.pack.multihop import find_bootstrap, parse_bootstrap
 
 HELP = "watch an agent session and hand off automatically when it hits a usage limit"
 
@@ -335,12 +338,29 @@ def _load_session(agent: str, cwd: Path) -> Session | None:
         return None
 
 
+def _load_log_session(agent: str, log: Path, cwd: Path) -> Session | None:
+    """Use the session associated with the watched file, when the adapter can identify it."""
+    log = log.resolve()
+    try:
+        adapter = get_adapter(agent)
+        for ref in adapter.list_sessions(cwd):
+            if ref.path and Path(ref.path).resolve() == log:
+                session = adapter.load(ref.session_id)
+                if session.source_path and Path(session.source_path).resolve() == log:
+                    return session
+    except (OSError, LookupError, NotImplementedError):
+        pass
+    return None
+
+
 def session_for_pack(
     agent: str | None,
     cwd: Path,
     ev: LimitEvent,
     tail: str,
     loader: Callable[[str, Path], Session | None] = _load_session,
+    *,
+    bootstrap: str | None = None,
 ) -> Session:
     """The adapter's session when possible, else one reconstructed from the captured output."""
     sess = loader(agent, cwd) if agent else None
@@ -356,6 +376,7 @@ def session_for_pack(
         cwd=str(cwd),
         updated_at=now,
         messages=[
+            *([Message(role="user", text=bootstrap)] if bootstrap else []),
             Message(role="tool", text="\n".join(lines), kind="message", timestamp=now),
             Message(role="assistant", text=ev.message, kind="limit", timestamp=now),
         ],
@@ -380,8 +401,13 @@ class Ctx:
     confirm: Confirm
     child: Callable[..., ChildResult]
     loader: Callable[[str, Path], Session | None]
-    started: datetime
     hops: int = 0
+
+
+@dataclass
+class Relay:
+    argv: list[str]
+    session_cwd: Path
 
 
 def _default_confirm(question: str) -> bool:
@@ -393,10 +419,8 @@ def _default_confirm(question: str) -> bool:
         return False
 
 
-def _handle_limit(
-    ctx: Ctx, source: str | None, ev: LimitEvent, session: Session
-) -> list[str] | None:
-    """Record the limit, pack, pick the target. Returns resolved argv to launch, or None."""
+def _handle_limit(ctx: Ctx, source: str | None, ev: LimitEvent, session: Session) -> Relay | None:
+    """Record the limit, build the pack and prepare the next launch if requested."""
     a = ctx.args
     until = ctx.state.mark_limited(ev, cooldown=timedelta(seconds=a.cooldown))
     ctx.state.save()
@@ -410,6 +434,10 @@ def _handle_limit(
     for r in choice.reasons:
         print(f"hop: {r}", file=sys.stderr)
     target = choice.target
+    extra = list(a.target_arg)
+    if extra[:1] == ["--"]:
+        extra = extra[1:]  # `--target-arg -- --model x` style: drop the separator
+    target_cwd = agent_project_directory(target, extra, ctx.cwd, force=a.force)
     md, _pack = prepare_handoff(ctx.cwd, session, target, pack_opts=pack_options(a))
     print(f"hop: pack: {md}", file=sys.stderr)
     if target is None:
@@ -418,9 +446,6 @@ def _handle_limit(
             "`hop resume --pack ... --to <agent>`"
         )
         return None
-    extra = list(a.target_arg)
-    if extra[:1] == ["--"]:
-        extra = extra[1:]  # `--target-arg -- --model x` style: drop the separator
     argv = build_argv(target, md, ctx.cwd, mode=a.mode, extra_args=extra)
     print(f"hop: next: {format_command(argv)}", file=sys.stderr)
     if ctx.hops >= a.max_hops:
@@ -437,7 +462,7 @@ def _handle_limit(
     ctx.state.record_relay(source, target)
     ctx.state.save()
     ctx.hops += 1
-    return resolved
+    return Relay(resolved, target_cwd)
 
 
 def _wrapper(ctx: Ctx, command: list[str]) -> int:
@@ -446,18 +471,41 @@ def _wrapper(ctx: Ctx, command: list[str]) -> int:
     if argv is None:
         err(f"{command[0]!r} not found on PATH")
         return EXIT_ERROR
-    ignore: list[str] = []
+    source_cwd = agent_project_directory(
+        agent_from_command(argv), argv[1:], ctx.cwd, force=ctx.args.force
+    )
+    bootstrap = None
     while True:
+        started = datetime.now(timezone.utc).replace(microsecond=0)
+        # The target may echo Hop's prompt, including words used by limit detection.
+        ignore = [bootstrap] if bootstrap else []
         res = ctx.child(argv, ctx.cwd, agent, kill_grace=ctx.args.kill_grace, ignore=ignore)
         if res.event is None:
             return res.returncode
-        sess = session_for_pack(agent, ctx.cwd, res.event, res.tail, ctx.loader)
+        loaded = ctx.loader(agent, source_cwd) if agent else None
+        if loaded is not None and not check_session_project(ctx, loaded):
+            return EXIT_ERROR
+        if loaded is not None:
+            updated = parse_iso(loaded.updated_at)
+            if not updated or updated < started:
+                loaded = None  # the newest stored session can still predate the wrapped child
+            elif bootstrap and find_bootstrap(loaded.messages) != parse_bootstrap(bootstrap):
+                loaded = None  # an unrelated session can be newer than our child
+        sess = session_for_pack(
+            agent,
+            source_cwd,
+            res.event,
+            res.tail,
+            lambda _agent, _cwd, session=loaded: session,
+            bootstrap=bootstrap,
+        )
         nxt = _handle_limit(ctx, agent or res.event.agent, res.event, sess)
         if nxt is None:
             return EXIT_ERROR if ctx.args.once else EXIT_OK
-        agent = agent_from_command(nxt)
-        ignore = [nxt[-1]]  # the bootstrap prompt echoed by the next TUI is not a limit
-        argv = nxt
+        argv = nxt.argv
+        agent = agent_from_command(argv)
+        source_cwd = nxt.session_cwd
+        bootstrap = argv[-1]
 
 
 def cwd_from_log_text(agent: str, text: str) -> str | None:
@@ -512,7 +560,7 @@ def check_session_project(ctx: Ctx, session: Session) -> bool:
         return True
     err(
         project_mismatch_error(f"{session.agent} session {session.session_id}", scwd, ctx.cwd)
-        + " No pack written, no agent launched."
+        + " No pack written, no fallback agent launched."
     )
     return False
 
@@ -533,10 +581,15 @@ def _log_mode(ctx: Ctx, agent: str, sleep: Sleep) -> int:
             if ev and a.once and not _still_limited(ev):
                 ev = None
             if ev:
-                session = session_for_pack(agent, ctx.cwd, ev, text[-TAIL_BYTES:], ctx.loader)
                 log_cwd = log_project_cwd(agent, log, _read_all(log))
-                if log_cwd:
-                    session.cwd = log_cwd
+                source_cwd = Path(log_cwd) if log_cwd else ctx.cwd
+                session = session_for_pack(
+                    agent,
+                    source_cwd,
+                    ev,
+                    text[-TAIL_BYTES:],
+                    lambda name, cwd: _load_log_session(name, log, cwd),
+                )
         else:
             ad = get_adapter(agent)
             try:
@@ -560,7 +613,7 @@ def _log_mode(ctx: Ctx, agent: str, sleep: Sleep) -> int:
             if nxt is None:
                 return EXIT_ERROR if a.once else EXIT_OK
             assert ctx.runner is not None
-            return ctx.runner(nxt, ctx.cwd)
+            return ctx.runner(nxt.argv, ctx.cwd)
         if a.once:
             print("hop: no usage limit detected")
             return EXIT_OK
@@ -665,14 +718,19 @@ def run(
         confirm=confirm or _default_confirm,
         child=child or run_child,
         loader=loader or _load_session,
-        started=datetime.now(timezone.utc),
     )
-    if command:
-        return _wrapper(ctx, command)
-    if not args.agent:
-        err("give --agent A (log mode) or a command after `--` (wrapper mode: hop watch -- claude)")
+    try:
+        if command:
+            return _wrapper(ctx, command)
+        if not args.agent:
+            err(
+                "give --agent A (log mode) or a command after `--` (wrapper mode: hop watch -- claude)"
+            )
+            return EXIT_ERROR
+        if args.log is not None and not args.log.exists() and args.once:
+            err(f"log file {args.log} does not exist")
+            return EXIT_ERROR
+        return _log_mode(ctx, args.agent, sleep)
+    except AgentProjectMismatch as e:
+        err(str(e))
         return EXIT_ERROR
-    if args.log is not None and not args.log.exists() and args.once:
-        err(f"log file {args.log} does not exist")
-        return EXIT_ERROR
-    return _log_mode(ctx, args.agent, sleep)

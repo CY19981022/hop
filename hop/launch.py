@@ -86,6 +86,29 @@ def build_argv(
     return [BINARIES[agent], *_FLAGS[agent][mode], *extra_args, bootstrap_prompt(pack_path)]
 
 
+def working_directory_override(agent: str | None, args: Sequence[str]) -> Path | None:
+    """The last explicit workdir flag supported by the target CLI, if any."""
+    flags = {
+        "codex": ("-C", "--cd"),
+        "opencode": ("--dir",),
+    }.get(agent)
+    if flags is None:
+        return None
+    directory = None
+    remaining = iter(args)
+    for arg in remaining:
+        if arg == "--":
+            break
+        flag, separator, value = arg.partition("=")
+        if flag in flags:
+            raw = value if separator else next(remaining, "")
+            if raw:
+                directory = Path(raw)
+        elif agent == "codex" and arg.startswith("-C") and len(arg) > 2:
+            directory = Path(arg[2:])
+    return directory
+
+
 def is_installed(agent: str, which: Which = shutil.which) -> bool:
     return which(BINARIES.get(agent, agent)) is not None
 

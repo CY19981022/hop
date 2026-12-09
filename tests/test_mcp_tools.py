@@ -97,10 +97,12 @@ def test_pack_repo_only(repo):
     pack = json.loads(js.read_text())
     assert pack["target_agent"] == "gemini" and pack["source_agent"] is None
     assert "branch main" in r.text and "Wrote handoff pack" in r.text
+    assert "hop resume --pack" in r.text and str(js) in r.text
     assert (repo / ".hop" / ".gitignore").read_text().strip() == "*"
 
 
 def test_pack_with_session_redacts_secrets(repo, adapters):
+    adapters["claude"].sessions["s1"].cwd = str(repo)
     r = tools.call_tool(
         "hop_pack",
         {"cwd": str(repo), "from_agent": "claude", "target": "codex", "include_markdown": True},
@@ -589,3 +591,19 @@ def test_parse_ts_normalises_to_utc():
     c = tools._parse_ts("2026-12-01T10:00:00")
     assert a == b == c and a.utcoffset().total_seconds() == 0
     assert tools._parse_ts("garbage") is None and tools._parse_ts(None) is None
+
+
+@pytest.mark.parametrize("force", [False, True])
+def test_pack_with_explicit_session_from_another_project(repo, adapters, force):
+    other = repo.parent / (repo.name + "-unrelated")
+    other.mkdir()
+    adapters["claude"].sessions["s1"].cwd = str(other)
+    args = {"cwd": str(repo), "from_agent": "claude", "session_id": "s1"}
+    if force:
+        args["force"] = True
+    result = tools.call_tool("hop_pack", args)
+    assert result.is_error is not force
+    assert bool(list((repo / ".hop").glob("pack-*.json"))) is force
+    assert str(other) in result.text
+    if force:
+        assert "warning" in result.text and "force" in result.text

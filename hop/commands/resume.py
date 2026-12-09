@@ -21,7 +21,9 @@ from hop.adapters import adapter_names, get_adapter
 from hop.commands._common import (
     EXIT_ERROR,
     EXIT_OK,
+    AgentProjectMismatch,
     add_source_arguments,
+    agent_project_directory,
     err,
     load_source_session,
     project_mismatch_error,
@@ -187,7 +189,7 @@ def choose_target(
 
 def load_pack_file(path: Path) -> tuple[Path, HandoffPack]:
     """Return (markdown path to hand to the agent, parsed pack) for an existing pack."""
-    path = Path(path)
+    path = Path(path).expanduser().absolute()
     js = path if path.suffix == ".json" else path.with_suffix(".json")
     md = path if path.suffix == ".md" else path.with_suffix(".md")
     pack = from_dict(HandoffPack, json.loads(js.read_text(encoding="utf-8")))
@@ -296,6 +298,12 @@ def run(
             state.save()
         return EXIT_ERROR
     target = choice.target
+    extra = _extra(args)
+    try:
+        agent_project_directory(target, extra, cwd, force=args.force)
+    except AgentProjectMismatch as e:
+        err(str(e))
+        return EXIT_ERROR
 
     if existing:
         md = existing[0]
@@ -303,7 +311,7 @@ def run(
             print("hop: --rerun-tests is ignored with --pack (reusing it as-is)", file=sys.stderr)
     else:
         md, _pack = prepare_handoff(cwd, session, target, pack_opts=pack_options(args))
-    argv = build_argv(target, md, cwd, mode=args.mode, extra_args=_extra(args))
+    argv = build_argv(target, md, cwd, mode=args.mode, extra_args=extra)
     print(f"pack: {md}")
     print(f"target: {target}")
     print("launch: " + format_command(argv))

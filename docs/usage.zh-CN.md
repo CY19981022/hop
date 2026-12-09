@@ -62,7 +62,7 @@ hop pack [--cwd DIR] [--from AGENT [--session ID] [--force] | --no-session] [--t
 | `--cwd DIR` | 要打包的仓库/工作区（默认当前目录） |
 | `--from AGENT` | 读取该 agent 在 `--cwd` 下最新的会话 |
 | `--session ID` | 指定会话 id，而非最新的（需配合 `--from`；适配器也接受唯一前缀） |
-| `--force` | 即使会话属于与 `--cwd` 不同的项目，也照样使用。不加时，`hop pack` 和 `hop resume` 会拒绝这类会话，以退出码 1 结束，且不写交接包（项目指目录所在 git 仓库的顶层）。加了 `--force` 时，`hop pack` 和 `hop resume` 仍会使用这个会话，并在 stderr 打印警告。`hop resume --pack` 对交接包里记录的 `cwd` 做同样的检查，检查不通过时不启动接手者；`hop watch` 在日志模式下有自己的 `--force`。只要是 `--force` 让不匹配的会话或交接包通过了检查，Hop 都会打印警告 |
+| `--force` | 即使会话属于与 `--cwd` 不同的项目，也照样使用。不加时，`hop pack` 和 `hop resume` 会拒绝这类会话，以退出码 1 结束，且不写交接包（项目指目录所在 git 仓库的顶层）。加了 `--force` 时，`hop pack` 和 `hop resume` 仍会使用这个会话，并在 stderr 打印警告。`hop resume --pack` 对交接包里记录的 `cwd` 做同样的检查，检查不通过时不启动接手者；`hop watch` 有自己的 `--force`。只要是 `--force` 让不匹配的会话或交接包通过了检查，Hop 都会打印警告 |
 | `--no-session` | 只打包仓库状态：`git status`、相对 HEAD 的 `git diff`、最近提交；不读任何 agent 文件 |
 | `--to AGENT` | 预期的目标 agent，写入交接包头部 |
 | `--out DIR` | 输出目录（默认 `<cwd>/.hop`） |
@@ -192,16 +192,19 @@ Hop 会把受限的 agent 记入 `<cwd>/.hop/limits.json`（带上它的重置�
 | `--kill-grace SEC` | 包裹模式：停止受限子进程时，SIGTERM 与 SIGKILL 之间的秒数（默认 3） |
 | `--once` | 只检查一次并退出——退出码见下表 |
 | `--cwd DIR` | 仓库/工作区（默认当前目录） |
-| `--force` | 日志模式：即使被监视的会话属于与 `--cwd` 不同的项目，也照样接力（见下面的"项目检查"） |
+| `--force` | 允许使用与 `--cwd` 不同项目的会话或 agent 工作目录（见下面的"项目检查"） |
 | `--rerun-tests`、`--rerun-timeout`、`--max-tokens` | 同 `hop pack` / `hop resume` |
 
 #### 项目检查
 
-在**日志模式**下，检测到限额后、生成交接包之前，`hop watch` 会比较被监视会话所属的项目和 `--cwd`（项目指 git 仓库的顶层）。
-会话的目录来自适配器；用了 `--log FILE` 时则从日志本身读取（Claude 的 `cwd`、Codex 的 `session_meta.payload.cwd`、
-OpenCode 的 `directory`、Gemini 同级的 `.project_root` 文件）。两者不同且没有 `--force` 时，Hop 打印一条以
-`No pack written, no agent launched.` 结尾的错误，并以退出码 1 结束。加了 `--force` 则打印警告并接力。
-如果日志里没有记录目录，就无从比较，检查视为通过。包裹模式（`-- CMD`）不做这项检查。
+检测到限额后，`hop watch` 会用 Git 工作树的顶层目录核对会话与 `--cwd` 是否属于同一个项目。
+如果指定了 `--log FILE`，Hop 会优先使用适配器中与该文件对应的会话。找不到对应会话时，交接包使用
+被监视的日志内容和日志里记录的目录。包裹模式也会检查适配器返回的会话。如果没有可用会话，Hop 会用
+子进程输出生成交接包，并保留由 Hop 启动时传入的上一份包路径。
+
+启动 agent 前，Hop 也会检查已支持的工作目录参数，包括 Codex 的 `-C` / `--cd` 和 OpenCode 的 `--dir`。
+目录信息可以来自参数、适配器或日志。项目不一致时，Hop 以退出码 1 结束并阻止接力。显式加
+`--force` 时，Hop 会打印警告后继续。
 
 #### 防止循环
 
@@ -287,6 +290,9 @@ hop mcp [serve|tools|config|install-integrations] ...
 
 Hop 不会自己修改 agent 的设置文件；`config` 只打印要使用的命令/片段。
 支持的协议版本：2025-06-18、2025-03-26、2024-11-05。
+
+`hop_pack` 会检查所选会话是否属于 `cwd`。确实需要合并不同项目时，在 MCP 参数中传入
+`force: true`。工具会在结果里给出警告。
 
 #### `hop_status` 工具
 
@@ -466,8 +472,7 @@ Markdown 章节顺序是契约的一部分。**第一节是 `Next steps`**，其
   识别是启发式的：可能漏掉某条指令，也可能把不是指令的发言误判为指令。
 - **多跳交接。** 如果会话是由 `hop resume` / `hop watch` 启动的，它的第一条用户消息是 Hop 自己的启动提示
   （"First read the Hop handoff pack at ..."）。Hop 能识别这条提示，不会把它当作目标、决策、用户发言、尾部消息或最新指令。
-  上一份包（parent pack）是提示里指名的那份；如果找不到这个文件，Hop 退回使用 `<cwd>/.hop/` 里最新的 `pack-*.json`，并加一条 warning。
-  JSON 里的 `parent_pack` 就是这份包的路径。
+  Hop 使用启动提示里指名的上一份包。读到该包时，JSON 的 `parent_pack` 会记录它的路径。
   goal：只要读到了上一份包，goal 一律用上一份包的。会话 title 和后来的真人消息都不会替换它；这些真人消息照常进入
   `User messages`，如果其中有改方向的（`改做 X`、`instead do X`），会作为最新指令排到 `## Next steps` 最前面，但不改 goal。
   上一份包缺失、损坏，或者它的 goal 为空时，退回用本会话提取的 goal，提取时排除启动提示本身，以及由启动提示生成的会话 title。
@@ -477,7 +482,7 @@ Markdown 章节顺序是契约的一部分。**第一节是 `Next steps`**，其
   - `next_steps`：仅当本会话没有下一步时。如果当前包最终没有最新指令，随这些步骤继承来的
     `[superseded by the latest instruction] ` 前缀会被去掉，原先被降级的步骤回到列表前面（两组各自保持在上一份包 JSON 里的顺序）；
     如果仍有最新指令生效，每个这样的步骤只保留一个前缀，不会叠加；
-  - `latest_instruction`：仅当除启动提示外本会话没有任何用户发言时（只要有新的用户发言，就以本会话为准）。
+  - `latest_instruction`：保留到本会话出现新的方向指令或明确要求恢复。普通追问会保留上一次的指令。
   上一份包缺失或损坏时只加一条 warning。
 - **文件名。** 交接包写成 `pack-<UTC 日期>T<时间>-<微秒>Z.md` / `.json`，例如 `pack-20261208T093000-123456Z.md`。
   这一对文件以排他方式创建，名称冲突时加 `-2`、`-3`……后缀，因此不会覆盖已有的交接包。

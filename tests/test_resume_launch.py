@@ -411,3 +411,33 @@ def test_resume_pack_same_project_launches(repo, tmp_path, monkeypatch, capsys, 
     assert main(["resume", "--pack", str(pack), "--to", "codex", "--cwd", str(cwd)]) == 0
     assert len(calls(bindir, "codex")) == 1
     assert "warning" not in capsys.readouterr().err
+
+
+def test_resume_relative_pack_is_readable_from_target_cwd(repo, monkeypatch, tmp_path, capsys):
+    subdir = repo / "src"
+    subdir.mkdir()
+    pack = _pack_of(repo, capsys)
+    monkeypatch.chdir(repo)
+    bin_dir = make_bin(
+        tmp_path,
+        ["codex"],
+        """from pathlib import Path
+pack = Path(sys.argv[-1].split("Hop handoff pack at ", 1)[1].split(" - it holds", 1)[0])
+assert pack.is_absolute() and pack.is_file()
+""",
+    )
+    fake_path(monkeypatch, bin_dir)
+    argv = ["resume", "--pack", str(pack.relative_to(repo)), "--to", "codex", "--cwd", str(subdir)]
+    assert main(argv) == 0
+
+
+def test_resume_rejects_a_target_working_in_another_project(repo, tmp_path, monkeypatch, capsys):
+    other = _other_repo(tmp_path)
+    bindir = make_bin(tmp_path, ["codex"])
+    fake_path(monkeypatch, bindir)
+    args = ["resume", "--no-session", "--to", "codex", "--cwd", str(repo)]
+    assert main([*args, "--", "--cd", str(other)]) == 1
+    assert not calls(bindir, "codex") and not (repo / ".hop").exists()
+    assert "--force" in capsys.readouterr().err
+    assert main([*args, "--force", "--", "--cd", str(other)]) == 0
+    assert calls(bindir, "codex") and "warning" in capsys.readouterr().err

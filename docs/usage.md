@@ -65,7 +65,7 @@ hop pack [--cwd DIR] [--from AGENT [--session ID] [--force] | --no-session] [--t
 | `--cwd DIR` | repo/worktree to pack (default: current directory) |
 | `--from AGENT` | read the newest session for `--cwd` from this agent |
 | `--session ID` | a specific session id instead of the newest (with `--from`; adapters also accept a unique prefix) |
-| `--force` | use a session even when it belongs to a different project than `--cwd`. Without it, `hop pack` and `hop resume` refuse such a session with exit 1, before writing a pack (the project is the git top level of the directory). With `--force`, `hop pack` and `hop resume` use the session anyway and print a warning on stderr. `hop resume --pack` applies the same check to the `cwd` stored in the pack and does not launch the target agent when it fails; `hop watch` has its own `--force` for log mode. Whenever `--force` lets a mismatched session or pack through, Hop prints a warning |
+| `--force` | use a session even when it belongs to a different project than `--cwd`. Without it, `hop pack` and `hop resume` refuse such a session with exit 1, before writing a pack (the project is the git top level of the directory). With `--force`, `hop pack` and `hop resume` use the session anyway and print a warning on stderr. `hop resume --pack` applies the same check to the `cwd` stored in the pack and does not launch the target agent when it fails; `hop watch` has its own `--force`. Whenever `--force` lets a mismatched session or pack through, Hop prints a warning |
 | `--no-session` | repo state only: `git status`, `git diff` vs HEAD, recent commits; reads no agent files |
 | `--to AGENT` | intended target; recorded in the pack header |
 | `--out DIR` | output directory (default `<cwd>/.hop`) |
@@ -201,18 +201,22 @@ In **wrapper** mode the target is itself run wrapped, so a chain such as claude 
 | `--kill-grace SEC` | wrapper mode: seconds between SIGTERM and SIGKILL when stopping the limited child (default 3) |
 | `--once` | check once and exit - see the exit codes below |
 | `--cwd DIR` | repo/worktree (default: current directory) |
-| `--force` | log mode: relay even when the watched session belongs to a different project than `--cwd` (see *Project check* below) |
+| `--force` | allow a session or an agent workdir override from a different project than `--cwd` (see *Project check* below) |
 | `--rerun-tests`, `--rerun-timeout`, `--max-tokens` | same as `hop pack` / `hop resume` |
 
 #### Project check
 
-In **log mode**, before building the pack for a detected limit, `hop watch` compares the project of the
-watched session with `--cwd` (the project is the git top level). The session's directory comes from the
-adapter, or, with `--log FILE`, from the log itself (Claude `cwd`, Codex `session_meta.payload.cwd`,
-OpenCode `directory`, Gemini's sibling `.project_root` file). If they differ and `--force` is not given,
-Hop prints an error ending in `No pack written, no agent launched.` and exits 1. With `--force` it prints a
-warning and relays. If the log records no directory, there is nothing to compare and the check passes.
-Wrapper mode (`-- CMD`) does not run this check.
+Before packing a detected limit, `hop watch` compares the session's project with `--cwd` using the
+Git worktree root. In log mode, `--log FILE` uses the session for that exact file when the adapter can
+identify it. Otherwise the pack uses the watched output and any directory recorded in the log.
+Wrapper mode checks the session returned by the adapter. It can reconstruct the pack from the
+wrapped output when the session is unavailable, and retains the previous pack reference if Hop started
+the wrapped agent.
+
+Hop also checks known working-directory options before launching a child, including Codex `-C` /
+`--cd` and OpenCode `--dir`. The check needs a directory from the option, the adapter, or the log.
+A project mismatch exits with code 1 and prevents the fallback launch. With `--force`, Hop warns
+and continues.
 
 #### Loop protection
 
@@ -300,6 +304,9 @@ hop mcp [serve|tools|config|install-integrations] ...
 
 Hop never edits an agent's settings file itself; `config` only prints the command/snippet to use.
 Protocol versions spoken: 2025-06-18, 2025-03-26, 2024-11-05.
+
+`hop_pack` checks that the selected session belongs to `cwd`. Pass `force: true` in the MCP arguments
+to combine projects intentionally. The response then includes a warning.
 
 #### The `hop_status` tool
 
@@ -494,8 +501,8 @@ footer reports redactions and an estimated size. Some sections appear only when 
 - **Multi-hop handoffs.** If the session was started by `hop resume` / `hop watch`, its first user message
   is Hop's own bootstrap prompt ("First read the Hop handoff pack at ..."). Hop recognises that prompt and
   does not use it as the goal, a decision, a user turn, a tail message or the latest instruction. The
-  parent pack is the one named in the prompt; if that file is not found, Hop falls back to the newest
-  `pack-*.json` in `<cwd>/.hop/` and adds a warning. `parent_pack` in the JSON is the path of that pack.
+  parent pack is the one named in the prompt. `parent_pack` in the JSON records the path when that
+  pack is available.
   The goal: when the parent pack is read, the goal is always the parent's. The session title and later
   human user turns never replace it; those turns still go to `User messages`, and if one of them changes
   direction (`改做 X`, `instead do X`) it becomes the latest instruction at the top of `## Next steps`,
@@ -510,8 +517,8 @@ footer reports redactions and an estimated size. Some sections appear only when 
     `[superseded by the latest instruction] ` prefix inherited with those steps is removed, and the
     formerly demoted steps go back to the front of the list (each group keeps its order in the parent's
     JSON); if an instruction is still in force, each such step keeps exactly one prefix, never stacked;
-  - `latest_instruction`: only if, apart from the bootstrap prompt, there is no user turn in this session
-    (any new user turn means this session decides).
+  - `latest_instruction`: stays active until Hop detects a new direction or an explicit resume in this
+    session. An ordinary follow-up question leaves the earlier instruction active.
   A missing or damaged parent pack only adds a warning.
 - **File names.** Packs are written as `pack-<UTC date>T<time>-<microseconds>Z.md` / `.json`, e.g.
   `pack-20261208T093000-123456Z.md`. The pair is created exclusively, and on a name collision a `-2`,

@@ -227,17 +227,13 @@ def test_three_hops_keep_the_goal_and_chain_the_parents(repo):
 # ------------------------------------------------------------------------- finding the parent
 
 
-def test_missing_named_pack_falls_back_to_the_newest_pack_in_dot_hop(repo):
-    older = _parent_pack(repo, goal="older goal")
-    newer = _parent_pack(repo, goal=GOAL)
-    import os
-
-    os.utime(older.with_suffix(".json"), (1, 1))
+def test_missing_named_pack_does_not_inherit_an_unrelated_newest_pack(repo):
+    _parent_pack(repo, goal="Different task in the same repository")
     gone = repo / ".hop" / "pack-gone.md"
     pack = build_pack(repo, _hop2(repo, gone))
-    assert pack.facts.goal == GOAL and pack.parent_pack == str(newer.with_suffix(".json").resolve())
-    (w,) = [w for w in pack.warnings if "pack-gone.md" in w]
-    assert "not found" in w and "newest pack" in w
+    assert pack.facts.goal == "" and pack.parent_pack is None
+    assert pack.last_test_run is None
+    assert any("pack-gone.md" in w and "not found" in w for w in pack.warnings)
 
 
 def test_relative_path_in_the_prompt_is_resolved_against_the_repo(repo):
@@ -250,10 +246,8 @@ def test_relative_path_in_the_prompt_is_resolved_against_the_repo(repo):
 def test_no_parent_anywhere_gives_one_warning_and_no_crash(repo):
     pack = build_pack(repo, _hop2(repo, repo / ".hop" / "pack-nope.md"))
     assert pack.parent_pack is None and pack.facts.goal == ""
-    assert (
-        len([w for w in pack.warnings if "no parent pack could be found" in w or "not found" in w])
-        == 2
-    )
+    (warning,) = [w for w in pack.warnings if "not found" in w]
+    assert "goal and test results of earlier hops are unavailable" in warning
     assert render_markdown(pack)  # still renders
 
 

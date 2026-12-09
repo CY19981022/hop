@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -390,3 +391,52 @@ def test_adapter_polling_session_of_other_project_is_refused(repo, tmp_path, mon
     rc = watch.run(args, which=which_all, runner=lambda a, c: launched.append(a) or 0)
     assert rc == 1 and launched == []
     assert "--force" in capsys.readouterr().err
+
+
+def test_explicit_log_uses_its_session_even_when_another_is_newer(repo):
+    sessions = Path(os.environ["CODEX_HOME"]) / "sessions" / "2026" / "12" / "08"
+    sessions.mkdir(parents=True)
+
+    def write(suffix, timestamp, goal):
+        log = _codex_log(sessions / f"rollout-2026-12-08T05-00-00-{suffix}.jsonl", str(repo))
+        header, limit = log.read_text().splitlines()
+        header = json.loads(header)
+        header["payload"]["id"] = suffix
+        message = {
+            "timestamp": timestamp,
+            "type": "response_item",
+            "payload": {
+                "type": "message",
+                "role": "user",
+                "content": [{"type": "input_text", "text": goal}],
+            },
+        }
+        limit = json.loads(limit)
+        limit["timestamp"] = timestamp
+        log.write_text("\n".join(json.dumps(row) for row in [header, message, limit]) + "\n")
+        return log
+
+    watched = write("0198f3a2-5d1e-7c4b-b6a0-2e9f8d7c6b5a", "2026-12-08T05:01:00Z", "Watched goal")
+    write("0198f3a2-5d1e-7c4b-b6a0-2e9f8d7c6b5b", "2026-12-08T06:01:00Z", "Unrelated newer goal")
+    assert (
+        main(
+            [
+                "watch",
+                "--agent",
+                "codex",
+                "--log",
+                str(watched),
+                "--once",
+                "--on-limit",
+                "pack",
+                "--cwd",
+                str(repo),
+            ]
+        )
+        == 1
+    )
+    (path,) = (repo / ".hop").glob("pack-*.json")
+    pack = json.loads(path.read_text())
+    assert pack["facts"]["goal"] == "Watched goal"
+    assert pack["session_id"] == "0198f3a2-5d1e-7c4b-b6a0-2e9f8d7c6b5a"
+    assert "Unrelated newer goal" not in path.read_text()

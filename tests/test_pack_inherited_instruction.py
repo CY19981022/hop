@@ -76,16 +76,15 @@ def test_a_resume_in_this_session_clears_the_inherited_pause(repo):
     _, md_a, _ = _pack_a(repo)
     pack_b = build_pack(repo, _continuation(repo, md_a, msg("user", "继续实现吧，可以改了")))
     assert pack_b.latest_instruction is None
-    # the parent pack's own "[superseded ...]" labels on its next steps are inherited verbatim
-    # (recorded as a known limitation)
+    assert "修改文件并提交代码" in pack_b.facts.next_steps
 
 
-def test_ordinary_new_user_turns_do_not_inherit(repo):
+def test_read_only_follow_up_preserves_the_inherited_pause(repo):
     _, md_a, _ = _pack_a(repo)
     pack_b = build_pack(
         repo, _continuation(repo, md_a, msg("user", "what does parse_due_date return?"))
     )
-    assert pack_b.latest_instruction is None
+    assert pack_b.latest_instruction.text == PAUSE
 
 
 def test_only_assistant_turns_after_the_bootstrap_still_inherit(repo):
@@ -157,11 +156,11 @@ def test_damaged_latest_instruction_only_adds_a_warning(repo, value):
     assert len([w for w in pack_b.warnings if "latest_instruction" in w]) == 1
 
 
-def test_damaged_field_does_not_matter_when_this_session_has_user_turns(repo):
+def test_damaged_field_does_not_matter_when_this_session_changes_direction(repo):
     _, md_a, js_a = _pack_a(repo)
     _rewrite_parent(js_a, "garbage")
-    pack_b = build_pack(repo, _continuation(repo, md_a, msg("user", "hello there")))
-    assert pack_b.latest_instruction is None
+    pack_b = build_pack(repo, _continuation(repo, md_a, msg("user", "Do the docs instead.")))
+    assert pack_b.latest_instruction.text == "Do the docs instead."
     assert not any("latest_instruction" in w for w in pack_b.warnings)
 
 

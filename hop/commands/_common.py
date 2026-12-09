@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from hop.adapters import adapter_names, get_adapter
+from hop.launch import working_directory_override
 from hop.model import Session
 
 EXIT_OK = 0
@@ -79,6 +80,28 @@ def project_mismatch_error(what: str, other: str | None, cwd: Path) -> str:
         f"{what} belongs to {other}, but the current project is {Path(cwd).resolve()}. "
         "Run hop from that project (or pass --cwd), or add --force to use it here anyway."
     )
+
+
+class AgentProjectMismatch(ValueError):
+    """An agent command declares a project other than Hop's working project."""
+
+
+def agent_project_directory(agent: str | None, argv: list[str], cwd: Path, *, force: bool) -> Path:
+    """Resolve a supported agent directory override and check it against Hop's project."""
+    declared = working_directory_override(agent, argv)
+    if declared is None:
+        return cwd
+    directory = (cwd / declared.expanduser()).resolve()
+    if not same_project(directory, cwd):
+        what = f"{agent} command"
+        if not force:
+            raise AgentProjectMismatch(project_mismatch_error(what, str(directory), cwd))
+        print(
+            f"hop: warning: {what} selects {directory} instead of {cwd}; "
+            "continuing because of --force",
+            file=sys.stderr,
+        )
+    return directory
 
 
 def load_source_session(args: argparse.Namespace) -> tuple[Session | None, int | None]:

@@ -21,6 +21,8 @@ from typing import Any
 
 import hop.pack as hop_pack
 from hop.adapters import adapter_names, get_adapter
+from hop.commands._common import same_project
+from hop.launch import format_command
 from hop.limits import detect_limit
 from hop.model import AGENT_NAMES, LimitEvent, Session
 
@@ -189,6 +191,14 @@ def _tool_pack(args: dict[str, Any]) -> ToolResult:
     session = _load_session(source, args.get("session_id"), cwd) if source else None
     if session is None and args.get("session_id"):
         raise ToolError("session_id needs from_agent")
+    warnings: list[str] = []
+    if session is not None and not same_project(session.cwd, cwd):
+        message = (
+            f"{source} session {session.session_id} belongs to {session.cwd}, but cwd is {cwd}."
+        )
+        if not args.get("force", False):
+            raise ToolError(f"{message} Set cwd to the session's project, or set force=true.")
+        warnings.append(f"{message} Continuing because force=true.")
     pack = hop_pack.build_pack(cwd, session, target=args.get("target"), redact=True)
     md, js = hop_pack.write_pack(pack, cwd / ".hop")
     git = pack.git
@@ -206,12 +216,21 @@ def _tool_pack(args: dict[str, Any]) -> ToolResult:
     lines.append(
         f"redacted {pack.redactions.count} secret(s) {pack.redactions.kinds or ''}".strip()
     )
-    lines.extend(f"warning: {w}" for w in pack.warnings[:5])
+    warnings.extend(pack.warnings)
+    lines.extend(f"warning: {w}" for w in warnings[:5])
     if args.get("include_markdown"):
         lines += ["", hop_pack.render_markdown(pack)]
-    lines.append(
-        f"Next: hop_read_pack to read it, or `hop resume --to <agent> --cwd {cwd}` to continue."
-    )
+    argv = [
+        "hop",
+        "resume",
+        "--pack",
+        str(js),
+        "--to",
+        str(args.get("target") or "AGENT"),
+        "--cwd",
+        str(cwd),
+    ]
+    lines.append(f"Next: hop_read_pack to read it, or `{format_command(argv)}` to continue.")
     data = {
         "markdown_path": str(md),
         "json_path": str(js),
@@ -219,7 +238,7 @@ def _tool_pack(args: dict[str, Any]) -> ToolResult:
         "target_agent": pack.target_agent,
         "session_id": pack.session_id,
         "redactions": {"count": pack.redactions.count, "kinds": dict(pack.redactions.kinds)},
-        "warnings": list(pack.warnings),
+        "warnings": warnings,
     }
     return ToolResult("\n".join(lines), data)
 
@@ -569,6 +588,10 @@ TOOLS: dict[str, Tool] = {
                     "type": "string",
                     "enum": _AGENT_ENUM,
                     "description": "Agent that will receive the pack.",
+                },
+                "force": {
+                    "type": "boolean",
+                    "description": "Allow a session from another project (default false).",
                 },
                 "include_markdown": {
                     "type": "boolean",

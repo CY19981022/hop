@@ -89,8 +89,9 @@ HandoffPack(schema_version, hop_version, created_at, source_agent|None, target_a
   changes direction (pause, stop, do not edit, do X instead); when set it overrides older plans and
   is rendered at the top of `## Next steps`. Both are free text and go through `redact_pack`.
 * **Project guard:** `load_source_session` refuses (exit 1) a session whose `cwd` is a different
-  project (git top level) than `--cwd`; `resume --pack` does the same for `pack.cwd`. `--force`
-  (shared source argument) overrides. Helper: `hop.commands._common.same_project`.
+  project (Git worktree root) than `--cwd`. `resume --pack` checks `pack.cwd`. Both `watch` modes
+  and MCP `hop_pack` check the session project before packing. Callers can override the checks
+  explicitly via `--force` or the MCP `force` argument. Helper: `hop.commands._common.same_project`.
 * JSON Schema: `schemas/handoff-pack.schema.json`, **generated** (`python scripts/gen_schema.py`) and
   checked by `tests/test_model.py::test_checked_in_schema_is_current`.
 * Markdown rendering: `hop.pack.render_markdown(pack)`; section order is part of the contract

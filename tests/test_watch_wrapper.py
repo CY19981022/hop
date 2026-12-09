@@ -352,3 +352,115 @@ def test_watch_passes_pack_options_to_builder(repo, bindir, monkeypatch):
     assert rc == 0
     assert seen["max_tokens"] == 500 and seen["rerun_timeout"] == 9.0
     assert seen["rerun_tests"] is False
+
+
+@pytest.mark.parametrize("force", [False, True])
+def test_wrapper_checks_loaded_session_project(repo, bindir, monkeypatch, capsys, force):
+    from hop.model import Session
+
+    other = repo.parent / (repo.name + "-other")
+    other.mkdir()
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    session = Session(agent="claude", session_id="different-project", cwd=str(other))
+    monkeypatch.setattr(watch, "_load_session", lambda agent, cwd: session)
+    args = ["watch", "--cwd", str(repo), "--to", "codex", "--on-limit", "switch"]
+    if force:
+        args.append("--force")
+    assert main([*args, "--", "claude"]) == (0 if force else 1)
+    assert bool(calls(bindir, "codex")) == force
+    assert bool(list((repo / ".hop").glob("pack-*.json"))) == force
+    assert ("warning" if force else "No pack written") in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("override", ["--cd", "-C", "--cd="])
+def test_wrapper_rejects_a_codex_project_override_before_starting(repo, bindir, capsys, override):
+    other = repo.parent / (repo.name + "-other")
+    other.mkdir()
+    make_agent(bindir, "codex", limit=True)
+    make_agent(bindir, "claude", limit=False)
+    flags = [f"{override}{other}"] if override.endswith("=") else [override, str(other)]
+    rc = main(
+        [
+            "watch",
+            "--cwd",
+            str(repo),
+            "--to",
+            "claude",
+            "--on-limit",
+            "switch",
+            "--",
+            "codex",
+            *flags,
+        ]
+    )
+    assert rc == 1
+    assert not calls(bindir, "codex") and not calls(bindir, "claude")
+    assert not (repo / ".hop").exists()
+    assert "--force" in capsys.readouterr().err
+
+
+def test_wrapper_chain_inherits_pack_without_a_second_adapter_log(repo, bindir, monkeypatch):
+    from hop.model import Message, Session
+
+    session = Session(
+        agent="claude",
+        session_id="initial",
+        cwd=str(repo),
+        updated_at=watch.datetime.now(watch.timezone.utc).isoformat(),
+        messages=[Message("user", "Keep the original task through the relay")],
+    )
+    monkeypatch.setattr(
+        watch, "_load_session", lambda agent, cwd: session if agent == "claude" else None
+    )
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=True)
+    make_agent(bindir, "gemini", limit=False)
+    assert (
+        main(
+            [
+                "watch",
+                "--cwd",
+                str(repo),
+                "--prefer",
+                "codex,gemini",
+                "--on-limit",
+                "switch",
+                "--",
+                "claude",
+            ]
+        )
+        == 0
+    )
+    (received,) = calls(bindir, "gemini")
+    prompt = received["argv"][-1]
+    md = Path(prompt.split("Hop handoff pack at ", 1)[1].split(" - it holds", 1)[0])
+    pack = json.loads(md.with_suffix(".json").read_text())
+    assert pack["facts"]["goal"] == "Keep the original task through the relay"
+    assert Path(pack["parent_pack"]).is_file()
+
+
+def test_wrapper_rejects_a_fallback_to_another_project(repo, bindir, capsys):
+    outside = repo.parent / (repo.name + "-outside")
+    outside.mkdir()
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    rc = main(
+        [
+            "watch",
+            "--cwd",
+            str(repo),
+            "--to",
+            "codex",
+            "--on-limit",
+            "switch",
+            f"--target-arg=--cd={outside}",
+            "--",
+            "claude",
+        ]
+    )
+    assert rc == 1
+    assert calls(bindir, "claude") and not calls(bindir, "codex")
+    assert not list((repo / ".hop").glob("pack-*.json"))
+    assert LimitState.for_cwd(repo).relays == []
+    assert "--force" in capsys.readouterr().err

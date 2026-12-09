@@ -24,7 +24,7 @@ import re
 from collections.abc import Sequence
 
 from hop.model import UserTurn
-from hop.pack.facts import _ACK, _NOISE_USER, _sentences
+from hop.pack.facts import _NOISE_USER, _sentences
 
 MAX_SENTENCE_CHARS = 240
 SUPERSEDED = "[superseded by the latest instruction] "
@@ -80,6 +80,7 @@ _RESUME = re.compile(
         | you\s+(?:can|may)\s+(?:now\s+)?(?:edit|modify|change|continue|proceed|resume|start)
         | (?:continue|resume)\s+(?:with\s+)?(?:the\s+)?(?:implementation|work|editing|coding|changes|task|plan)
     )\b
+    | ^(?:continue|继续(?:吧|下去)?)\s*[.!。！]?$
     | 恢复 | 继续(?:实现|做|修改|改|执行|开发|干|任务) | 可以(?:改|修改|开始|继续|动手)了? | 开始(?:实现|修改|吧)
     """
 )
@@ -114,25 +115,26 @@ def classify(text: str) -> str | None:
     return None
 
 
-def latest_instruction(turns: Sequence[UserTurn], *, skip_first: bool = True) -> UserTurn | None:
-    """Newest user turn that changes direction, or ``None``.
-
-    ``skip_first``: the first turn is the task statement, not an override (False when the session
-    was started from a Hop bootstrap prompt, where the first *human* turn is already a follow-up).
-    A newer ``resume`` turn lifts an older pause/redirect: nothing leads then.
-    """
-    for i in range(len(turns) - 1, -1, -1):
-        if skip_first and i == 0:
-            break
-        t = turns[i]
-        if _NOISE_USER.match(t.text.strip()) or _ACK.match(t.text.strip()):
+def latest_direction(
+    turns: Sequence[UserTurn], *, skip_first: bool = True
+) -> tuple[UserTurn, str] | None:
+    """Return the newest direction-changing turn, including an explicit resume."""
+    for turn in reversed(turns[1:] if skip_first else turns):
+        if _NOISE_USER.match(turn.text.strip()):
             continue
-        kind = classify(t.text)
-        if kind == "resume":
-            return None
-        if kind is not None:
-            return UserTurn(turn=t.turn, text=t.text, timestamp=t.timestamp)
+        kind = classify(turn.text)
+        if kind:
+            return turn, kind
     return None
+
+
+def latest_instruction(turns: Sequence[UserTurn], *, skip_first: bool = True) -> UserTurn | None:
+    """Newest pause or redirect, with any newer explicit resume clearing it."""
+    direction = latest_direction(turns, skip_first=skip_first)
+    if direction is None or direction[1] == "resume":
+        return None
+    turn, _kind = direction
+    return UserTurn(turn=turn.turn, text=turn.text, timestamp=turn.timestamp)
 
 
 def supersede_steps(steps: list[str], instruction_text: str) -> list[str]:
