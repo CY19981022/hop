@@ -1,0 +1,91 @@
+{
+  "agent": "claude",
+  "title": "Finish the carrier API migration (large diff)",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Let's migrate every carrier in shipping/carriers from the legacy rate(weight_kg) function to the new quote(parcel) API in shipping/api.py. Keep rate() as a thin shim because the old checkout still calls it, and add registry.all_quotes(parcel)."
+    },
+    {
+      "assistant": "I'll read the new API and one carrier first."
+    },
+    {
+      "read": "shipping/api.py",
+      "out": "\"\"\"New shipping quote API (replaces carrier.rate(weight_kg)).\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n\nVOLUMETRIC_DIVISOR = 5000  # cm^3 per kg\n\n\n@dataclass(frozen=True)\nclass Parcel:\n    weight_kg: float\n    length_cm: float = 1.0\n    width_cm: float = 1.0\n    height_cm: float = 1.0\n\n    def billable_kg(self) -> float:\n        \"\"\"Billable weight: the larger of actual and volumetric weight.\"\"\"\n        volumetric = self.length_cm * self.width_cm * self.height_cm / VOLUMETRIC_DIVISOR\n        return max(self.weight_kg, volumetric)\n\n\n@dataclass(frozen=True)\nclass Quote:\n    carrier: str\n    cents: int\n"
+    },
+    {
+      "read": "shipping/carriers/alder.py",
+      "out": "\"\"\"Alder carrier rates.\"\"\"\n\nNAME = \"alder\"\nBASE_CENTS = 450\nPER_KG_CENTS = 120\nHEAVY_KG = 20\nHEAVY_SURCHARGE_CENTS = 900\n\n\ndef rate(weight_kg):\n    \"\"\"Legacy API: price in cents for a parcel weighing weight_kg.\"\"\"\n    if weight_kg <= 0:\n        raise ValueError(\"weight must be positive\")\n    cost = BASE_CENTS + PER_KG_CENTS * weight_kg\n    if weight_kg > HEAVY_KG:\n        cost += HEAVY_SURCHARGE_CENTS\n    return int(round(cost))\n"
+    },
+    {
+      "assistant": "Each carrier is BASE + PER_KG * weight plus one surcharge rule. I'll rewrite them one by one using billable_kg(), add docstrings, the rate card and a describe() helper."
+    },
+    {
+      "bash": "python tools/rewrite_carrier.py alder birch cedar dunlin egret finch",
+      "out": "rewrote shipping/carriers/alder.py (+55 -13)\nrewrote shipping/carriers/birch.py (+66 -14)\nrewrote shipping/carriers/cedar.py (+67 -16)\nrewrote shipping/carriers/dunlin.py (+55 -15)\nrewrote shipping/carriers/egret.py (+61 -13)\nrewrote shipping/carriers/finch.py (+67 -14)",
+      "exit": 0
+    },
+    {
+      "bash": "pytest -v",
+      "out": "============================= test session starts ==============================\nplatform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.6.0\ncollected 7 items\n\ntests/test_quotes.py::test_shim_alder PASSED          [ 79%]\ntests/test_quotes.py::test_shim_birch PASSED          [ 37%]\ntests/test_quotes.py::test_shim_cedar PASSED          [  3%]\ntests/test_quotes.py::test_shim_dunlin PASSED          [  7%]\ntests/test_quotes.py::test_shim_egret PASSED          [ 47%]\ntests/test_quotes.py::test_shim_finch PASSED          [ 78%]\ntests/test_registry.py::test_cheapest_legacy PASSED          [  6%]\n\n============================== 7 passed in 2.31s ==============================",
+      "exit": 0
+    },
+    {
+      "assistant": "Six carriers are migrated and the shims match."
+    },
+    {
+      "user": "Heads up before you get to the rest: Kestrel's contract is on actual weight only, they have no volumetric pricing at all."
+    },
+    {
+      "assistant": "Understood, Kestrel will be quoted on the actual parcel weight."
+    },
+    {
+      "bash": "pytest -v -k 'quote or shim or registry'",
+      "out": "============================= test session starts ==============================\nplatform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.6.0\ncollected 60 items\n\ntests/test_quotes.py::test_quote_alder[0.5kg] PASSED          [ 31%]\ntests/test_quotes.py::test_quote_alder[2kg] PASSED          [ 79%]\ntests/test_quotes.py::test_quote_alder[5kg] PASSED          [ 43%]\ntests/test_quotes.py::test_quote_alder[22kg] PASSED          [  5%]\ntests/test_quotes.py::test_quote_alder[40kg] PASSED          [ 42%]\ntests/test_quotes.py::test_shim_alder[0.5kg] PASSED          [ 27%]\ntests/test_quotes.py::test_shim_alder[2kg] PASSED          [ 74%]\ntests/test_quotes.py::test_shim_alder[5kg] PASSED          [ 73%]\ntests/test_quotes.py::test_shim_alder[22kg] PASSED          [ 76%]\ntests/test_quotes.py::test_shim_alder[40kg] PASSED          [ 36%]\ntests/test_quotes.py::test_quote_birch[0.5kg] PASSED          [ 41%]\ntests/test_quotes.py::test_quote_birch[2kg] PASSED          [ 56%]\ntests/test_quotes.py::test_quote_birch[5kg] PASSED          [ 17%]\ntests/test_quotes.py::test_quote_birch[22kg] PASSED          [ 65%]\ntests/test_quotes.py::test_quote_birch[40kg] PASSED          [ 49%]\ntests/test_quotes.py::test_shim_birch[0.5kg] PASSED          [ 86%]\ntests/test_quotes.py::test_shim_birch[2kg] PASSED          [ 53%]\ntests/test_quotes.py::test_shim_birch[5kg] PASSED          [ 15%]\ntests/test_quotes.py::test_shim_birch[22kg] PASSED          [ 56%]\ntests/test_quotes.py::test_shim_birch[40kg] PASSED          [ 15%]\ntests/test_quotes.py::test_quote_cedar[0.5kg] PASSED          [ 66%]\ntests/test_quotes.py::test_quote_cedar[2kg] PASSED          [ 13%]\ntests/test_quotes.py::test_quote_cedar[5kg] PASSED          [ 64%]\ntests/test_quotes.py::test_quote_cedar[22kg] PASSED          [ 12%]\ntests/test_quotes.py::test_quote_cedar[40kg] PASSED          [ 59%]\ntests/test_quotes.py::test_shim_cedar[0.5kg] PASSED          [ 17%]\ntests/test_quotes.py::test_shim_cedar[2kg] PASSED          [ 80%]\ntests/test_quotes.py::test_shim_cedar[5kg] PASSED          [ 78%]\ntests/test_quotes.py::test_shim_cedar[22kg] PASSED          [ 97%]\ntests/test_quotes.py::test_shim_cedar[40kg] PASSED          [ 76%]\ntests/test_quotes.py::test_quote_dunlin[0.5kg] PASSED          [  8%]\ntests/test_quotes.py::test_quote_dunlin[2kg] PASSED          [ 67%]\ntests/test_quotes.py::test_quote_dunlin[5kg] PASSED          [ 58%]\ntests/test_quotes.py::test_quote_dunlin[22kg] PASSED          [ 77%]\ntests/test_quotes.py::test_quote_dunlin[40kg] PASSED          [ 63%]\ntests/test_quotes.py::test_shim_dunlin[0.5kg] PASSED          [ 24%]\ntests/test_quotes.py::test_shim_dunlin[2kg] PASSED          [ 25%]\ntests/test_quotes.py::test_shim_dunlin[5kg] PASSED          [ 59%]\ntests/test_quotes.py::test_shim_dunlin[22kg] PASSED          [ 76%]\ntests/test_quotes.py::test_shim_dunlin[40kg] PASSED          [ 27%]\ntests/test_quotes.py::test_quote_egret[0.5kg] PASSED          [ 26%]\ntests/test_quotes.py::test_quote_egret[2kg] PASSED          [ 90%]\ntests/test_quotes.py::test_quote_egret[5kg] PASSED          [ 62%]\ntests/test_quotes.py::test_quote_egret[22kg] PASSED          [ 18%]\ntests/test_quotes.py::test_quote_egret[40kg] PASSED          [ 84%]\ntests/test_quotes.py::test_shim_egret[0.5kg] PASSED          [ 54%]\ntests/test_quotes.py::test_shim_egret[2kg] PASSED          [ 47%]\ntests/test_quotes.py::test_shim_egret[5kg] PASSED          [ 64%]\ntests/test_quotes.py::test_shim_egret[22kg] PASSED          [ 30%]\ntests/test_quotes.py::test_shim_egret[40kg] PASSED          [ 12%]\ntests/test_quotes.py::test_quote_finch[0.5kg] PASSED          [ 93%]\ntests/test_quotes.py::test_quote_finch[2kg] PASSED          [ 77%]\ntests/test_quotes.py::test_quote_finch[5kg] PASSED          [ 10%]\ntests/test_quotes.py::test_quote_finch[22kg] PASSED          [ 66%]\ntests/test_quotes.py::test_quote_finch[40kg] PASSED          [ 42%]\ntests/test_quotes.py::test_shim_finch[0.5kg] PASSED          [ 15%]\ntests/test_quotes.py::test_shim_finch[2kg] PASSED          [ 68%]\ntests/test_quotes.py::test_shim_finch[5kg] PASSED          [ 27%]\ntests/test_quotes.py::test_shim_finch[22kg] PASSED          [ 54%]\ntests/test_quotes.py::test_shim_finch[40kg] PASSED          [ 32%]\n\n============================== 60 passed in 2.31s ==============================",
+      "exit": 0
+    },
+    {
+      "assistant": "The per-carrier quote checks pass for the six migrated carriers at all weights."
+    },
+    {
+      "bash": "python tools/rewrite_carrier.py gannet heron ibis jay",
+      "out": "rewrote shipping/carriers/gannet.py (+60 -12)\nrewrote shipping/carriers/heron.py (+66 -14)\nrewrote shipping/carriers/ibis.py (+68 -15)\nrewrote shipping/carriers/jay.py (+70 -13)",
+      "exit": 0
+    },
+    {
+      "edit": "shipping/registry.py",
+      "old": "    return min(((c.NAME, c.rate(weight_kg)) for c in CARRIERS), key=lambda t: t[1])\n",
+      "new": "    return min(((c.NAME, c.rate(weight_kg)) for c in CARRIERS), key=lambda t: t[1])\n\n\n# TODO(migration): switch to the quote API once every carrier is migrated\nMIGRATED = [...]\n\n\ndef all_quotes(parcel):\n    ...\n"
+    },
+    {
+      "edit": "shipping/format.py",
+      "old": "def cents(v):\n",
+      "new": "def cents(v: int) -> str:\n"
+    },
+    {
+      "bash": "python tools/gen_rate_docs.py > docs/carriers.md",
+      "out": "",
+      "exit": 0
+    },
+    {
+      "bash": "git diff --stat",
+      "out": " shipping/carriers/alder.py | 76 ++++++++++++-----\n shipping/carriers/birch.py | 78 ++++++++++++-----\n shipping/carriers/cedar.py | 70 ++++++++++++-----\n shipping/carriers/dunlin.py | 80 ++++++++++++-----\n shipping/carriers/egret.py | 76 ++++++++++++-----\n shipping/carriers/finch.py | 70 ++++++++++++-----\n shipping/carriers/gannet.py | 76 ++++++++++++-----\n shipping/carriers/heron.py | 71 ++++++++++++-----\n shipping/carriers/ibis.py | 76 ++++++++++++-----\n shipping/carriers/jay.py | 74 ++++++++++++-----\n docs/carriers.md | 180 ++++++\n shipping/format.py | 13 +-\n shipping/registry.py | 11 +\n 13 files changed",
+      "exit": 0
+    },
+    {
+      "bash": "pytest -v",
+      "out": "============================= test session starts ==============================\nplatform linux -- Python 3.12.15, pytest-9.2.0, pluggy-1.6.0\ncollected 11 items\n\ntests/test_quotes.py::test_shim_alder PASSED          [ 96%]\ntests/test_quotes.py::test_shim_birch PASSED          [ 73%]\ntests/test_quotes.py::test_shim_cedar PASSED          [ 94%]\ntests/test_quotes.py::test_shim_dunlin PASSED          [ 25%]\ntests/test_quotes.py::test_shim_egret PASSED          [ 30%]\ntests/test_quotes.py::test_shim_finch PASSED          [ 69%]\ntests/test_quotes.py::test_shim_gannet PASSED          [  2%]\ntests/test_quotes.py::test_shim_heron PASSED          [ 20%]\ntests/test_quotes.py::test_shim_ibis PASSED          [  8%]\ntests/test_quotes.py::test_shim_jay PASSED          [ 19%]\ntests/test_registry.py::test_cheapest_legacy PASSED          [ 55%]\n\n============================== 11 passed in 2.31s ==============================",
+      "exit": 0
+    },
+    {
+      "assistant": "Ten carriers done, all tests pass."
+    },
+    {
+      "assistant": "Next: the remaining carriers, then point all_quotes at every carrier."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

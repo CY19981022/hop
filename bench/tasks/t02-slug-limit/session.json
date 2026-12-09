@@ -1,0 +1,44 @@
+{
+  "agent": "claude",
+  "title": "Limit slug length",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Article URLs built with slugify() in textkit/slug.py get absurdly long. Add a length limit to slugify()."
+    },
+    {
+      "assistant": "Let me look at slugify and its tests."
+    },
+    {
+      "read": "textkit/slug.py",
+      "out": "def slugify(title: str) -> str:\n    return re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")"
+    },
+    {
+      "edit": "textkit/slug.py",
+      "old": ".strip(\"-\")\n",
+      "new": ".strip(\"-\")[:40]\n"
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "assistant": "Slugs are truncated to 40 characters now and the existing tests pass."
+    },
+    {
+      "user": "Careful - slicing at 40 can cut a word in half or leave a trailing dash. The limit must be a parameter max_len=40, cut on a word boundary (never mid-word, never a trailing '-'). Only if a single word is longer than the limit should it be hard-cut. Please add tests for those cases."
+    },
+    {
+      "assistant": "Right, a plain slice is wrong. I'll rewrite it to take max_len, cut at the last '-' inside the window (or exactly at a boundary when the next char is '-'), and hard-cut only for one huge word. Reading the file first."
+    },
+    {
+      "read": "textkit/slug.py",
+      "out": "def slugify(title: str) -> str:\n    return re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")[:40]"
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

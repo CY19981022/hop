@@ -1,0 +1,48 @@
+{
+  "agent": "claude",
+  "title": "Order CSV revenue report",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Implement summarize(path) in sales/report.py: read a CSV of orders with columns category,item,qty,price and report the revenue per category."
+    },
+    {
+      "assistant": "Let me look at the stub, the sample data and the existing test."
+    },
+    {
+      "read": "data/sample.csv",
+      "out": "category,item,qty,price\nfruit,apple,3,0.5\nveg,leek,1,2.0"
+    },
+    {
+      "read": "sales/report.py",
+      "out": "def summarize(path):\n    raise NotImplementedError"
+    },
+    {
+      "edit": "sales/report.py",
+      "old": "    raise NotImplementedError\n",
+      "new": "    totals = {}\n    ...  # csv.DictReader, accumulate qty*price per category\n    return totals\n"
+    },
+    {
+      "bash": "pytest -q",
+      "out": ".                                                                        [100%]\n1 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "assistant": "summarize() returns a dict category -> revenue and the sample test passes."
+    },
+    {
+      "user": "The caller needs a stable shape, not a dict: return {'rows': [(category, total), ...], 'skipped': n}. Rows sorted by total descending, ties by category name ascending; totals rounded to 2 decimals. Real exports contain garbage: skip rows with qty <= 0 or unparsable qty/price and count them in 'skipped' (don't crash)."
+    },
+    {
+      "assistant": "Understood. I'll restructure: parse with try/except, count skipped rows, round totals, sort by (-total, category) and return the new dict shape. Re-opening the file."
+    },
+    {
+      "read": "sales/report.py",
+      "out": "def summarize(path):\n    totals = {}  # returns a plain dict category->float"
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t17-bigdiff-carrier-migration",
+  "title": "Finish the carrier API migration (large diff)",
+  "category": "hard-bigdiff",
+  "prompt": "Let's migrate every carrier in shipping/carriers from the legacy rate(weight_kg) function to the new quote(parcel) API in shipping/api.py. Keep rate() as a thin shim because the old checkout still calls it, and add registry.all_quotes(parcel).",
+  "session_critical_facts": [
+    "two carriers (kestrel, lark) are not migrated yet and registry.all_quotes still only covers MIGRATED",
+    "kestrel bills on actual weight only - no volumetric pricing (said once mid-session)",
+    "the uncommitted diff is ~1000+ lines over 14 files, almost all of it mechanical"
+  ]
+}

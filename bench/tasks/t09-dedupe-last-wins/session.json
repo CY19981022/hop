@@ -1,0 +1,41 @@
+{
+  "agent": "claude",
+  "title": "Implement dedupe",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Implement dedupe(items, key=None) in utils/dedupe.py to remove duplicate items from a sequence."
+    },
+    {
+      "read": "utils/dedupe.py",
+      "out": "def dedupe(items, key=None):\n    raise NotImplementedError"
+    },
+    {
+      "edit": "utils/dedupe.py",
+      "old": "    raise NotImplementedError\n",
+      "new": "    seen, out = set(), []\n    for it in items:\n        k = key(it) if key else it\n        if k not in seen:\n            seen.add(k)\n            out.append(it)\n    return out\n"
+    },
+    {
+      "bash": "pytest -q",
+      "out": ".                                                                        [100%]\n1 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "assistant": "dedupe keeps the first occurrence of each key, in order. Tests pass."
+    },
+    {
+      "user": "These are records from an event feed, so a newer record for the same key must win: keep the LAST duplicate's value, but keep the position of the FIRST appearance of that key. Example: [{id:1,v:a},{id:2,v:b},{id:1,v:c}] with key=id -> [{id:1,v:c},{id:2,v:b}]. Key stays optional and generators must work."
+    },
+    {
+      "assistant": "Makes sense - a dict keyed by key gives exactly that: insertion order is first appearance, assignment overwrites the value. Let me look at the file again before changing it."
+    },
+    {
+      "read": "utils/dedupe.py",
+      "out": "def dedupe(items, key=None):\n    seen, out = set(), []  # keeps first occurrence"
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

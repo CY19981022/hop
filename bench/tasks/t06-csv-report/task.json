@@ -1,0 +1,12 @@
+{
+  "id": "t06-csv-report",
+  "title": "Order CSV revenue report",
+  "category": "session-critical",
+  "prompt": "Implement summarize(path) in sales/report.py: read a CSV of orders with columns category,item,qty,price and report the revenue per category.",
+  "session_critical_facts": [
+    "return {'rows': [(category, total), ...], 'skipped': n}",
+    "rows sorted by total desc, then category asc",
+    "skip rows with qty<=0 or unparsable numbers and count them",
+    "totals rounded to 2 decimals"
+  ]
+}

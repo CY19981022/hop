@@ -1,0 +1,10 @@
+{
+  "id": "t12-flaky-date-validator",
+  "title": "Intermittent date validator failure",
+  "category": "git-state",
+  "prompt": "tests/test_validate.py::test_random_dates fails intermittently on CI. Find and fix the bug in dates/validate.py.",
+  "session_critical_facts": [
+    "the failing input only appears in the LAST failing test run: is_valid_date('2000-02-29') (seed 482113)",
+    "plain reruns almost always pass (about 2% failure rate per run)"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t16-noisy-finance-export",
+  "title": "Finance export (long noisy session, no 'must' wording)",
+  "category": "hard-noisy",
+  "prompt": "Add an export_for_finance(rows) function to report/export.py that produces the monthly totals file for the finance team. rows is a list of (month, total) tuples such as ('2026-01', 1234.5).",
+  "session_critical_facts": [
+    "semicolon separator, comma decimal separator, exactly two decimals",
+    "header row exactly `Monat;Summe`",
+    "stated mid-session as background, without must/never wording, followed by long tool output and >6 later messages"
+  ]
+}

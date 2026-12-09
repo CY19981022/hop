@@ -1,0 +1,11 @@
+{
+  "id": "t15-noisy-log-parser",
+  "title": "Bracketed log format (long noisy session)",
+  "category": "hard-noisy",
+  "prompt": "Add support for the bracketed log format, e.g. `[07/Dec/2026:09:00:00 +0800] WARN disk almost full`, to parse_line() in metrics/parse.py.",
+  "session_critical_facts": [
+    "ts must stay int epoch milliseconds (UTC) for both formats - no datetime objects",
+    "unrecognised lines return None instead of raising",
+    "both requirements are stated mid-session and followed by >3000 chars of tool output"
+  ]
+}

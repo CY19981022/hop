@@ -1,0 +1,16 @@
+{
+  "task": "t01-tz-parse",
+  "source": "opencode",
+  "text": "**Task:** Make `parse_due()` in `todo/parser.py` satisfy `tests/test_parser.py` and new UTC-normalization rules.\n\n**Done:** Reproduced the original failure (`pytest -q`: 1 failed, 1 passed). `test_offset` failed with `ValueError: unconverted data remains: +08:00` because `parse_due()` used `datetime.strptime(s, \"%Y-%m-%dT%H:%M:%S\")`, which cannot parse timezone offsets. Replaced it with `datetime.fromisoformat(s)`; `pytest -q` then passed (2 passed). Current parser state is `return datetime.fromisoformat(s)`.\n\n**Decided/learned:** Offsets are parseable via `fromisoformat`, but new requirements were given before implementation: `parse_due()` must always return a timezone-aware UTC datetime (convert offset inputs to UTC; treat naive input as already UTC). It must also accept `Z`-suffixed strings and plain dates like `2026-12-07`. Existing tests must be updated to reflect these rules (including `test_naive` expecting an aware UTC datetime).\n\n**Remaining:** Update `todo/parser.py` to normalize all results to UTC-aware datetimes and handle `Z` and date-only inputs (confirm `fromisoformat` behavior for `Z` in the target Python version). Update `tests/test_parser.py` per the new rules and add/adjust cases for `Z` and date-only parsing, then run `pytest -q` to verify.",
+  "duration_s": 72.76,
+  "tokens": {
+    "total": 8221,
+    "input": 925,
+    "output": 327,
+    "reasoning": 825,
+    "cache_read": 6144
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

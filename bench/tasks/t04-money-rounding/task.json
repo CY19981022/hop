@@ -1,0 +1,11 @@
+{
+  "id": "t04-money-rounding",
+  "title": "Fix money rounding",
+  "category": "session-critical",
+  "prompt": "format_money(2.675) in billing/money.py returns '2.67' but finance expects '2.68'. Fix format_money.",
+  "session_critical_facts": [
+    "Decimal-based, ROUND_HALF_UP (accounting), not banker's rounding",
+    "no epsilon hacks",
+    "accepts float, int, str and Decimal; negatives round away from zero"
+  ]
+}

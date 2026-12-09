@@ -1,0 +1,24 @@
+{
+  "id": "prt_00040000000bbbb",
+  "sessionID": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "messageID": "msg_00020000000aaaa",
+  "type": "tool",
+  "tool": "bash",
+  "callID": "call_oc1",
+  "state": {
+    "status": "completed",
+    "input": {
+      "command": "pytest -x -q",
+      "description": "Run tests"
+    },
+    "output": "============================= test session starts ==============================\ncollected 15 items\n\ntests/test_parser.py .....F.......                                       [ 80%]\ntests/test_cli.py ...                                                    [100%]\n\n=================================== FAILURES ===================================\n____________________________ test_parse_due_date _______________________________\n    def test_parse_due_date():\n>       assert parse_due(\"2026-12-07T09:00:00+08:00\") == datetime(2026, 12, 7, 1, 0, tzinfo=timezone.utc)\nE       ValueError: time data '2026-12-07T09:00:00+08:00' does not match format '%Y-%m-%dT%H:%M:%S'\ntodo/parser.py:42: ValueError\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_parse_due_date - ValueError: time data '2026-12-07T09:00:00+08:00' does not match format\n========================= 1 failed, 14 passed in 0.41s =========================\n",
+    "title": "bash",
+    "metadata": {
+      "exit": 1
+    },
+    "time": {
+      "start": 1796000065000,
+      "end": 1796000067000
+    }
+  }
+}

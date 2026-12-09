@@ -1,0 +1,12 @@
+{
+  "id": "t05-rate-limiter",
+  "title": "Token-bucket rate limiter",
+  "category": "session-critical",
+  "prompt": "Implement a token-bucket RateLimiter class in netkit/ratelimit.py with an allow() -> bool method.",
+  "session_critical_facts": [
+    "constructor RateLimiter(rate, capacity, clock=time.monotonic)",
+    "rate = tokens per second, bucket starts full",
+    "allow(cost=1) does not consume tokens when it refuses",
+    "tests must use an injected fake clock, no sleeping"
+  ]
+}

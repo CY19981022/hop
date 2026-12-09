@@ -1,0 +1,26 @@
+{
+  "agent": "claude",
+  "title": "Fix median for even-length input",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "median() in statkit/basic.py is wrong for even-length lists: it must return the average of the two middle values. Empty input must raise ValueError. It must not modify the list it is given."
+    },
+    {
+      "bash": "pytest -q",
+      "out": ".F                                                                       [100%]\nE   assert 3 == 2.5\n1 failed, 1 passed in 0.03s",
+      "exit": 1
+    },
+    {
+      "read": "statkit/basic.py",
+      "out": "def median(xs):\n    s = sorted(xs)\n    return s[len(s) // 2]"
+    },
+    {
+      "assistant": "The even case needs the mean of the two middle elements; I'll also add the empty-input check."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

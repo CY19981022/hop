@@ -1,0 +1,35 @@
+{
+  "id": "msg_00040000000aaaa",
+  "sessionID": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "role": "assistant",
+  "time": {
+    "created": 1796000094000
+  },
+  "parentID": "msg_00010000000aaaa",
+  "mode": "build",
+  "agent": "build",
+  "path": {
+    "cwd": "/home/dev/acme-todo",
+    "root": "/home/dev/acme-todo"
+  },
+  "cost": 0,
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "reasoning": 0,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "modelID": "claude-sonnet-4-5",
+  "providerID": "anthropic",
+  "error": {
+    "name": "APIError",
+    "data": {
+      "message": "Rate limit exceeded: you have reached your usage limit. Try again later.",
+      "statusCode": 429,
+      "isRetryable": true
+    }
+  }
+}

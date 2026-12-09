@@ -1,0 +1,23 @@
+{
+  "id": "prt_00100000000bbbb",
+  "sessionID": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "messageID": "msg_00030000000aaaa",
+  "type": "tool",
+  "tool": "bash",
+  "callID": "call_oc4",
+  "state": {
+    "status": "completed",
+    "input": {
+      "command": "env | grep -E 'AWS|DATABASE'"
+    },
+    "output": "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\nDATABASE_PASSWORD=hunter2hunter2\nHOME=/home/dev\n",
+    "title": "bash",
+    "metadata": {
+      "exit": 1
+    },
+    "time": {
+      "start": 1796000090000,
+      "end": 1796000090500
+    }
+  }
+}

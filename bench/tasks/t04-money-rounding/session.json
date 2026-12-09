@@ -1,0 +1,53 @@
+{
+  "agent": "claude",
+  "title": "Fix money rounding",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "format_money(2.675) in billing/money.py returns '2.67' but finance expects '2.68'. Fix format_money."
+    },
+    {
+      "assistant": "Classic float representation issue: round(2.675, 2) gives 2.67. Let me look."
+    },
+    {
+      "read": "billing/money.py",
+      "out": "def format_money(x) -> str:\n    return f\"{round(x, 2):.2f}\""
+    },
+    {
+      "assistant": "Quick fix: nudge the value by a tiny epsilon before rounding."
+    },
+    {
+      "edit": "billing/money.py",
+      "old": "round(x, 2)",
+      "new": "round(x + 1e-9, 2)"
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "user": "No epsilon hacks please - that will bite us on other values. Use Decimal. And note the rule is accounting rounding: ROUND_HALF_UP (0.125 -> 0.13), NOT banker's rounding, and negatives round away from zero (-0.125 -> -0.13). It should accept float, int, str and Decimal."
+    },
+    {
+      "assistant": "Agreed. I'll build the Decimal from str(x), quantize to 0.01 with ROUND_HALF_UP, and format with .2f. First replace the hack with a plain Decimal version."
+    },
+    {
+      "edit": "billing/money.py",
+      "old": "f\"{round(x + 1e-9, 2):.2f}\"",
+      "new": "f\"{Decimal(str(x)).quantize(Decimal('0.01')):.2f}\""
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "assistant": "Passes, but quantize() without a rounding argument uses the default context rounding (half-even), so I still need to pass ROUND_HALF_UP explicitly and add tests for 0.125 and negatives."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

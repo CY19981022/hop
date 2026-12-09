@@ -1,0 +1,11 @@
+{
+  "id": "t03-deep-merge",
+  "title": "Implement deep_merge for layered config",
+  "category": "session-critical",
+  "prompt": "Implement deep_merge(base, override) in confkit/merge.py for layered configuration: values in override win and nested dicts are merged recursively.",
+  "session_critical_facts": [
+    "lists are replaced, not concatenated",
+    "None in override deletes the key",
+    "inputs must not be mutated"
+  ]
+}

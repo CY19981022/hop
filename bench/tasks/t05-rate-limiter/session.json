@@ -1,0 +1,44 @@
+{
+  "agent": "claude",
+  "title": "Token-bucket rate limiter",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Implement a token-bucket RateLimiter class in netkit/ratelimit.py with an allow() -> bool method."
+    },
+    {
+      "assistant": "I'll read the stub and write a straightforward token bucket."
+    },
+    {
+      "read": "netkit/ratelimit.py",
+      "out": "class RateLimiter:\n    def allow(self) -> bool:\n        raise NotImplementedError"
+    },
+    {
+      "edit": "netkit/ratelimit.py",
+      "old": "    def allow(self) -> bool:\n        raise NotImplementedError\n",
+      "new": "    def __init__(self, rate, capacity):\n        ...  # uses time.time()\n    def allow(self) -> bool:\n        ...\n"
+    },
+    {
+      "bash": "python - <<'EOF'\nimport time\nfrom netkit.ratelimit import RateLimiter\nrl = RateLimiter(2, 3)\nprint([rl.allow() for _ in range(4)]); time.sleep(0.6); print(rl.allow())\nEOF",
+      "out": "[True, True, True, False]\nTrue",
+      "exit": 0
+    },
+    {
+      "assistant": "Works in a quick manual check (with a real sleep)."
+    },
+    {
+      "user": "Tests in this repo must never sleep or depend on wall time. The constructor has to be RateLimiter(rate, capacity, clock=time.monotonic) with an injectable clock callable; rate is tokens per second, the bucket starts full, and allow(cost=1) takes an optional cost. A refused call must NOT consume tokens. Use time.monotonic, not time.time."
+    },
+    {
+      "assistant": "OK: inject the clock (default time.monotonic), add the cost parameter, make refusals side-effect free, and write tests with a fake clock. Re-reading my draft first."
+    },
+    {
+      "read": "netkit/ratelimit.py",
+      "out": "class RateLimiter:\n    def __init__(self, rate, capacity): ...time.time()...\n    def allow(self): ..."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "t07-rename-load-cfg",
+  "title": "Rename load_cfg to load_config",
+  "category": "control",
+  "prompt": "Rename load_cfg to load_config everywhere in the cfgkit package and its tests. Keep load_cfg in cfgkit/loader.py as a deprecated alias that emits a DeprecationWarning and forwards to load_config. No other module may reference load_cfg any more.",
+  "session_critical_facts": []
+}

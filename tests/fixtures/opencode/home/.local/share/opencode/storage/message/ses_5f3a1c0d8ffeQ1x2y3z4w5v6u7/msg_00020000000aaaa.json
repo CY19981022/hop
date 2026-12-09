@@ -1,0 +1,28 @@
+{
+  "id": "msg_00020000000aaaa",
+  "sessionID": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "role": "assistant",
+  "time": {
+    "created": 1796000064000
+  },
+  "parentID": "msg_00010000000aaaa",
+  "mode": "build",
+  "agent": "build",
+  "path": {
+    "cwd": "/home/dev/acme-todo",
+    "root": "/home/dev/acme-todo"
+  },
+  "cost": 0,
+  "tokens": {
+    "input": 3000,
+    "output": 120,
+    "reasoning": 0,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "modelID": "claude-sonnet-4-5",
+  "providerID": "anthropic",
+  "finish": "tool-calls"
+}

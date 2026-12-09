@@ -1,0 +1,739 @@
+{
+ "project": [
+  {
+   "id": "global",
+   "worktree": "/",
+   "vcs": null,
+   "name": null,
+   "icon_url": null,
+   "icon_url_override": null,
+   "icon_color": null,
+   "time_created": 1796744469056,
+   "time_updated": 1796744568713,
+   "time_initialized": null,
+   "sandboxes": "[]",
+   "commands": null
+  }
+ ],
+ "session": [
+  {
+   "id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "project_id": "global",
+   "workspace_id": null,
+   "parent_id": null,
+   "slug": "curious-pixel",
+   "directory": "/tmp/hop-d-oc/work",
+   "path": "tmp/hop-d-oc/work",
+   "title": "Create hello.py and change hi to hop",
+   "version": "1.19.6",
+   "share_url": null,
+   "summary_additions": 0,
+   "summary_deletions": 0,
+   "summary_files": 0,
+   "summary_diffs": null,
+   "metadata": null,
+   "cost": 0.0,
+   "tokens_input": 6321,
+   "tokens_output": 160,
+   "tokens_reasoning": 0,
+   "tokens_cache_read": 17408,
+   "tokens_cache_write": 0,
+   "revert": null,
+   "permission": "[{\"permission\":\"question\",\"pattern\":\"*\",\"action\":\"deny\"},{\"permission\":\"plan_enter\",\"pattern\":\"*\",\"action\":\"deny\"},{\"permission\":\"plan_exit\",\"pattern\":\"*\",\"action\":\"deny\"}]",
+   "agent": "build",
+   "model": "{\"id\":\"big-pickle\",\"providerID\":\"opencode\",\"variant\":\"default\"}",
+   "time_created": 1796744568988,
+   "time_updated": 1796744574473,
+   "time_compacting": null,
+   "time_archived": null
+  },
+  {
+   "id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "project_id": "global",
+   "workspace_id": null,
+   "parent_id": null,
+   "slug": "sunny-island",
+   "directory": "/tmp/hop-d-oc/work",
+   "path": "tmp/hop-d-oc/work",
+   "title": "Run echo hello-hop and read note.txt",
+   "version": "1.19.6",
+   "share_url": null,
+   "summary_additions": 0,
+   "summary_deletions": 0,
+   "summary_files": 0,
+   "summary_diffs": null,
+   "metadata": null,
+   "cost": 0.0,
+   "tokens_input": 6382,
+   "tokens_output": 126,
+   "tokens_reasoning": 12,
+   "tokens_cache_read": 17408,
+   "tokens_cache_write": 0,
+   "revert": null,
+   "permission": "[{\"permission\":\"question\",\"pattern\":\"*\",\"action\":\"deny\"},{\"permission\":\"plan_enter\",\"pattern\":\"*\",\"action\":\"deny\"},{\"permission\":\"plan_exit\",\"pattern\":\"*\",\"action\":\"deny\"}]",
+   "agent": "build",
+   "model": "{\"id\":\"big-pickle\",\"providerID\":\"opencode\",\"variant\":\"default\"}",
+   "time_created": 1796744469393,
+   "time_updated": 1796744561062,
+   "time_compacting": null,
+   "time_archived": null
+  }
+ ],
+ "message": [
+  {
+   "id": "msg_25650deac001st3HiXVM14ClGy",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744470188,
+   "time_updated": 1796744559138,
+   "data": {
+    "role": "user",
+    "time": {
+     "created": 1796744470188
+    },
+    "agent": "build",
+    "model": {
+     "providerID": "opencode",
+     "modelID": "big-pickle"
+    },
+    "summary": {
+     "diffs": []
+    }
+   }
+  },
+  {
+   "id": "msg_25650dec8001GRVZPf1CZJtFi4",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744470216,
+   "time_updated": 1796744474504,
+   "data": {
+    "parentID": "msg_25650deac001st3HiXVM14ClGy",
+    "role": "assistant",
+    "mode": "build",
+    "agent": "build",
+    "path": {
+     "cwd": "/tmp/hop-d-oc/work",
+     "root": "/"
+    },
+    "cost": 0,
+    "tokens": {
+     "total": 7895,
+     "input": 6025,
+     "output": 78,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 1792
+     }
+    },
+    "modelID": "big-pickle",
+    "providerID": "opencode",
+    "time": {
+     "created": 1796744470216,
+     "completed": 1796744474503
+    },
+    "finish": "tool-calls"
+   }
+  },
+  {
+   "id": "msg_25650ef8b0014AujcmSqpnbLsO",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744474507,
+   "time_updated": 1796744559115,
+   "data": {
+    "parentID": "msg_25650deac001st3HiXVM14ClGy",
+    "role": "assistant",
+    "mode": "build",
+    "agent": "build",
+    "path": {
+     "cwd": "/tmp/hop-d-oc/work",
+     "root": "/"
+    },
+    "cost": 0,
+    "tokens": {
+     "total": 7984,
+     "input": 124,
+     "output": 40,
+     "reasoning": 12,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "modelID": "big-pickle",
+    "providerID": "opencode",
+    "time": {
+     "created": 1796744474507,
+     "completed": 1796744559114
+    },
+    "finish": "tool-calls"
+   }
+  },
+  {
+   "id": "msg_256523a11001DKDt87aNZAAe6C",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744559121,
+   "time_updated": 1796744561043,
+   "data": {
+    "parentID": "msg_25650deac001st3HiXVM14ClGy",
+    "role": "assistant",
+    "mode": "build",
+    "agent": "build",
+    "path": {
+     "cwd": "/tmp/hop-d-oc/work",
+     "root": "/"
+    },
+    "cost": 0,
+    "tokens": {
+     "total": 8049,
+     "input": 233,
+     "output": 8,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "modelID": "big-pickle",
+    "providerID": "opencode",
+    "time": {
+     "created": 1796744559121,
+     "completed": 1796744561042
+    },
+    "finish": "stop"
+   }
+  },
+  {
+   "id": "msg_256526304001knMlhk3m8U4j6g",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744569604,
+   "time_updated": 1796744573289,
+   "data": {
+    "role": "user",
+    "time": {
+     "created": 1796744569604
+    },
+    "agent": "build",
+    "model": {
+     "providerID": "opencode",
+     "modelID": "big-pickle"
+    },
+    "summary": {
+     "diffs": []
+    }
+   }
+  },
+  {
+   "id": "msg_256526319001spc9pntf3m7Dy8",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744569625,
+   "time_updated": 1796744572022,
+   "data": {
+    "parentID": "msg_256526304001knMlhk3m8U4j6g",
+    "role": "assistant",
+    "mode": "build",
+    "agent": "build",
+    "path": {
+     "cwd": "/tmp/hop-d-oc/work",
+     "root": "/"
+    },
+    "cost": 0,
+    "tokens": {
+     "total": 7888,
+     "input": 6028,
+     "output": 68,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 1792
+     }
+    },
+    "modelID": "big-pickle",
+    "providerID": "opencode",
+    "time": {
+     "created": 1796744569625,
+     "completed": 1796744572021
+    },
+    "finish": "tool-calls"
+   }
+  },
+  {
+   "id": "msg_256526c7a001olQry6ZO2rSqPM",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744572026,
+   "time_updated": 1796744573278,
+   "data": {
+    "parentID": "msg_256526304001knMlhk3m8U4j6g",
+    "role": "assistant",
+    "mode": "build",
+    "agent": "build",
+    "path": {
+     "cwd": "/tmp/hop-d-oc/work",
+     "root": "/"
+    },
+    "cost": 0,
+    "tokens": {
+     "total": 7992,
+     "input": 95,
+     "output": 89,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "modelID": "big-pickle",
+    "providerID": "opencode",
+    "time": {
+     "created": 1796744572026,
+     "completed": 1796744573277
+    },
+    "finish": "tool-calls"
+   }
+  },
+  {
+   "id": "msg_256527160001JUpqrExzD3EFIb",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744573280,
+   "time_updated": 1796744574453,
+   "data": {
+    "parentID": "msg_256526304001knMlhk3m8U4j6g",
+    "role": "assistant",
+    "mode": "build",
+    "agent": "build",
+    "path": {
+     "cwd": "/tmp/hop-d-oc/work",
+     "root": "/"
+    },
+    "cost": 0,
+    "tokens": {
+     "total": 8009,
+     "input": 198,
+     "output": 3,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "modelID": "big-pickle",
+    "providerID": "opencode",
+    "time": {
+     "created": 1796744573280,
+     "completed": 1796744574453
+    },
+    "finish": "stop"
+   }
+  }
+ ],
+ "part": [
+  {
+   "id": "prt_25650deb50017TpFwL2hqnlWM7",
+   "message_id": "msg_25650deac001st3HiXVM14ClGy",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744470201,
+   "time_updated": 1796744470203,
+   "data": {
+    "type": "text",
+    "text": "\"Use the bash tool to run exactly: echo hello-hop ; then read the file note.txt in the current directory and reply with one word.\""
+   }
+  },
+  {
+   "id": "prt_25650ea57001kcxDzIGnKZraj0",
+   "message_id": "msg_25650dec8001GRVZPf1CZJtFi4",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744473175,
+   "time_updated": 1796744473176,
+   "data": {
+    "type": "step-start"
+   }
+  },
+  {
+   "id": "prt_25650ea71001NN7umowPlEH9Ru",
+   "message_id": "msg_25650dec8001GRVZPf1CZJtFi4",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744473202,
+   "time_updated": 1796744473460,
+   "data": {
+    "type": "tool",
+    "tool": "bash",
+    "callID": "call_346d3bc477f148d29120355d",
+    "state": {
+     "status": "completed",
+     "input": {
+      "command": "echo hello-hop"
+     },
+     "output": "hello-hop\n",
+     "metadata": {
+      "output": "hello-hop\n",
+      "exit": 0,
+      "truncated": false
+     },
+     "title": "echo hello-hop",
+     "time": {
+      "start": 1796744473393,
+      "end": 1796744473459
+     }
+    }
+   }
+  },
+  {
+   "id": "prt_25650ebb4001JecK9GnfmHblaV",
+   "message_id": "msg_25650dec8001GRVZPf1CZJtFi4",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744473525,
+   "time_updated": 1796744474495,
+   "data": {
+    "type": "tool",
+    "tool": "read",
+    "callID": "call_efe6ee1df7b5453b88cf2a4e",
+    "state": {
+     "status": "error",
+     "input": {
+      "filePath": "/tmp/hop-d-oc/work/note.txt"
+     },
+     "error": "File not found: /tmp/hop-d-oc/work/note.txt",
+     "time": {
+      "start": 1796744474478,
+      "end": 1796744474494
+     }
+    }
+   }
+  },
+  {
+   "id": "prt_25650ef82001iWK8ywDJoHvdRC",
+   "message_id": "msg_25650dec8001GRVZPf1CZJtFi4",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744474498,
+   "time_updated": 1796744474499,
+   "data": {
+    "reason": "tool-calls",
+    "type": "step-finish",
+    "tokens": {
+     "total": 7895,
+     "input": 6025,
+     "output": 78,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 1792
+     }
+    },
+    "cost": 0
+   }
+  },
+  {
+   "id": "prt_25650f5ee001oh0Wz4TnszQx3Y",
+   "message_id": "msg_25650ef8b0014AujcmSqpnbLsO",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744476142,
+   "time_updated": 1796744476143,
+   "data": {
+    "type": "step-start"
+   }
+  },
+  {
+   "id": "prt_25650f5f1001iSmxnyVM9N8wyF",
+   "message_id": "msg_25650ef8b0014AujcmSqpnbLsO",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744476145,
+   "time_updated": 1796744476149,
+   "data": {
+    "type": "reasoning",
+    "text": "The file doesn't exist. Let me check the directory.",
+    "time": {
+     "start": 1796744476145,
+     "end": 1796744476148
+    }
+   }
+  },
+  {
+   "id": "prt_25650f5f60014XlHFmqA01u8wR",
+   "message_id": "msg_25650ef8b0014AujcmSqpnbLsO",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744476150,
+   "time_updated": 1796744559101,
+   "data": {
+    "type": "tool",
+    "tool": "bash",
+    "callID": "call_2682a084f4eb4f6697f4c354",
+    "state": {
+     "status": "completed",
+     "input": {
+      "command": "ls -la"
+     },
+     "output": "total 8\ndrwxr-xr-x 2 box box 4096 Dec  8 23:41 .\ndrwxr-xr-x 4 box box 4096 Dec  8 23:41 ..\n",
+     "metadata": {
+      "output": "total 8\ndrwxr-xr-x 2 box box 4096 Dec  8 23:41 .\ndrwxr-xr-x 4 box box 4096 Dec  8 23:41 ..\n",
+      "exit": 0,
+      "truncated": false
+     },
+     "title": "ls -la",
+     "time": {
+      "start": 1796744476266,
+      "end": 1796744559082
+     }
+    }
+   }
+  },
+  {
+   "id": "prt_256523a01001eZRCdVZFrd2tW0",
+   "message_id": "msg_25650ef8b0014AujcmSqpnbLsO",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744559105,
+   "time_updated": 1796744559107,
+   "data": {
+    "reason": "tool-calls",
+    "type": "step-finish",
+    "tokens": {
+     "total": 7984,
+     "input": 124,
+     "output": 40,
+     "reasoning": 12,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "cost": 0
+   }
+  },
+  {
+   "id": "prt_256524158001ztBT1k6vNqylFE",
+   "message_id": "msg_256523a11001DKDt87aNZAAe6C",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744560984,
+   "time_updated": 1796744560986,
+   "data": {
+    "type": "step-start"
+   }
+  },
+  {
+   "id": "prt_25652415c001KDBJ2TqLLR0j6I",
+   "message_id": "msg_256523a11001DKDt87aNZAAe6C",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744560988,
+   "time_updated": 1796744561037,
+   "data": {
+    "type": "text",
+    "text": "note.txt doesn't exist.",
+    "time": {
+     "start": 1796744560988,
+     "end": 1796744561035
+    }
+   }
+  },
+  {
+   "id": "prt_25652418e001vtmsjShX4g6coZ",
+   "message_id": "msg_256523a11001DKDt87aNZAAe6C",
+   "session_id": "ses_da9af246effezG8v9DTbMO4SaJ",
+   "time_created": 1796744561038,
+   "time_updated": 1796744561039,
+   "data": {
+    "reason": "stop",
+    "type": "step-finish",
+    "tokens": {
+     "total": 8049,
+     "input": 233,
+     "output": 8,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "cost": 0
+   }
+  },
+  {
+   "id": "prt_25652630b001Munc8Ve3S6foMa",
+   "message_id": "msg_256526304001knMlhk3m8U4j6g",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744569614,
+   "time_updated": 1796744569615,
+   "data": {
+    "type": "text",
+    "text": "\"Use the write tool to create hello.py containing print('hi'), then use the edit tool to change 'hi' to 'hop', then reply done.\""
+   }
+  },
+  {
+   "id": "prt_256526afc001wzLl42uDbY1lXp",
+   "message_id": "msg_256526319001spc9pntf3m7Dy8",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744571644,
+   "time_updated": 1796744571646,
+   "data": {
+    "type": "step-start"
+   }
+  },
+  {
+   "id": "prt_256526b1c0013Yr8bu4ToN1sEo",
+   "message_id": "msg_256526319001spc9pntf3m7Dy8",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744571676,
+   "time_updated": 1796744571985,
+   "data": {
+    "type": "tool",
+    "tool": "write",
+    "callID": "call_19166f28f9664e4fa0e8d678",
+    "state": {
+     "status": "completed",
+     "input": {
+      "filePath": "/tmp/hop-d-oc/work/hello.py",
+      "content": "print('hi')\n"
+     },
+     "output": "Wrote file successfully.",
+     "metadata": {
+      "diagnostics": {},
+      "filepath": "/tmp/hop-d-oc/work/hello.py",
+      "exists": false,
+      "truncated": false
+     },
+     "title": "tmp/hop-d-oc/work/hello.py",
+     "time": {
+      "start": 1796744571975,
+      "end": 1796744571984
+     }
+    }
+   }
+  },
+  {
+   "id": "prt_256526c6d001LmOr1bzwrw03XO",
+   "message_id": "msg_256526319001spc9pntf3m7Dy8",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744572013,
+   "time_updated": 1796744572015,
+   "data": {
+    "reason": "tool-calls",
+    "type": "step-finish",
+    "tokens": {
+     "total": 7888,
+     "input": 6028,
+     "output": 68,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 1792
+     }
+    },
+    "cost": 0
+   }
+  },
+  {
+   "id": "prt_256526f7e001xTUAZoFL4fghAF",
+   "message_id": "msg_256526c7a001olQry6ZO2rSqPM",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744572799,
+   "time_updated": 1796744572800,
+   "data": {
+    "type": "step-start"
+   }
+  },
+  {
+   "id": "prt_256526f9d0013XDOgvd4rxSugv",
+   "message_id": "msg_256526c7a001olQry6ZO2rSqPM",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744572829,
+   "time_updated": 1796744573237,
+   "data": {
+    "type": "tool",
+    "tool": "edit",
+    "callID": "call_3a161f328fb74196808774a2",
+    "state": {
+     "status": "completed",
+     "input": {
+      "filePath": "/tmp/hop-d-oc/work/hello.py",
+      "oldString": "print('hi')",
+      "newString": "print('hop')"
+     },
+     "output": "Edit applied successfully.",
+     "metadata": {
+      "diagnostics": {},
+      "diff": "Index: /tmp/hop-d-oc/work/hello.py\n===================================================================\n--- /tmp/hop-d-oc/work/hello.py\n+++ /tmp/hop-d-oc/work/hello.py\n@@ -1,1 +1,1 @@\n-print('hi')\n+print('hop')\n",
+      "filediff": {
+       "file": "/tmp/hop-d-oc/work/hello.py",
+       "patch": "Index: /tmp/hop-d-oc/work/hello.py\n===================================================================\n--- /tmp/hop-d-oc/work/hello.py\n+++ /tmp/hop-d-oc/work/hello.py\n@@ -1,1 +1,1 @@\n-print('hi')\n+print('hop')\n",
+       "additions": 1,
+       "deletions": 1
+      },
+      "truncated": false
+     },
+     "title": "tmp/hop-d-oc/work/hello.py",
+     "time": {
+      "start": 1796744573229,
+      "end": 1796744573236
+     }
+    }
+   }
+  },
+  {
+   "id": "prt_256527159001vK4bphwC09P06Z",
+   "message_id": "msg_256526c7a001olQry6ZO2rSqPM",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744573273,
+   "time_updated": 1796744573274,
+   "data": {
+    "reason": "tool-calls",
+    "type": "step-finish",
+    "tokens": {
+     "total": 7992,
+     "input": 95,
+     "output": 89,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "cost": 0
+   }
+  },
+  {
+   "id": "prt_2565275eb001mWn4blMZtLa2Ym",
+   "message_id": "msg_256527160001JUpqrExzD3EFIb",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744574443,
+   "time_updated": 1796744574444,
+   "data": {
+    "type": "step-start"
+   }
+  },
+  {
+   "id": "prt_2565275ed0010T6wgtiCqkbOLK",
+   "message_id": "msg_256527160001JUpqrExzD3EFIb",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744574445,
+   "time_updated": 1796744574448,
+   "data": {
+    "type": "text",
+    "text": "done",
+    "time": {
+     "start": 1796744574445,
+     "end": 1796744574447
+    }
+   }
+  },
+  {
+   "id": "prt_2565275f10019rGlmR4bo6kL3y",
+   "message_id": "msg_256527160001JUpqrExzD3EFIb",
+   "session_id": "ses_da9ad9f64ffe5qNokrYVBuB1E7",
+   "time_created": 1796744574450,
+   "time_updated": 1796744574450,
+   "data": {
+    "reason": "stop",
+    "type": "step-finish",
+    "tokens": {
+     "total": 8009,
+     "input": 198,
+     "output": 3,
+     "reasoning": 0,
+     "cache": {
+      "write": 0,
+      "read": 7808
+     }
+    },
+    "cost": 0
+   }
+  }
+ ],
+ "_note": "Real capture opencode 1.19.6: two `opencode run` invocations (bash+read error; write+edit), anonymous free model, HOME=/tmp/hop-d-oc/home, synthetic prompts, 2026-12-08."
+}

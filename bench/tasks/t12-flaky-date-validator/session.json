@@ -1,0 +1,51 @@
+{
+  "agent": "claude",
+  "title": "Intermittent date validator failure",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "tests/test_validate.py::test_random_dates fails intermittently on CI. Find and fix the bug in dates/validate.py."
+    },
+    {
+      "assistant": "The test is seeded randomly, so I'll run it a few times to see how often it fails."
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.04s",
+      "exit": 0
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.04s",
+      "exit": 0
+    },
+    {
+      "bash": "for i in 1 2 3 4 5 6 7 8; do pytest -q | tail -1; done",
+      "out": "2 passed in 0.04s\n2 passed in 0.04s\n2 passed in 0.04s\n2 passed in 0.04s\n2 passed in 0.05s\n2 passed in 0.04s\n2 passed in 0.04s\n2 passed in 0.04s",
+      "exit": 0
+    },
+    {
+      "bash": "for i in $(seq 1 40); do TEST_SEED=$((482100 + i)) pytest -q -x | tail -3; done | grep -B1 -A2 FAILED",
+      "out": "FAILED tests/test_validate.py::test_random_dates - AssertionError: is_valid_date(2000-02-29) returned False (TEST_SEED=482113)\n1 failed, 1 passed in 0.05s",
+      "exit": 1
+    },
+    {
+      "assistant": "Reproduced with seed 482113. Now let me read the validator and the module notes for the intended rules."
+    },
+    {
+      "read": "dates/validate.py",
+      "out": "(contents of dates/validate.py)"
+    },
+    {
+      "read": "docs/calendar-notes.md",
+      "out": "# Calendar module notes\n\n1. Dates are exchanged as YYYY-MM-DD strings; time-of-day and zone are out of scope for this module.\n2. Validation must be pure and fast: no network, no locale lookups, no global state.\n3. Input comes from CSV imports and web forms, so surrounding whitespace is NOT tolerated; reject it.\n4. Month and day numbers are always zero padded to two digits, years to four digits.\n5. The validator returns a bool and never raises for malformed text; callers log rejects themselves.\n6. Historic dates before 1900 are not expected; the importer filters them before calling the validator.\n7. The nightly CI job runs the whole suite with a random seed per run and prints the seed on failure.\n8. When a seeded test fails, rerun with TEST_SEED=<value> to get the same inputs again.\n9. Performance budget: a million validations per second on a laptop core; avoid regexes with backtracking.\n10. Error reporting for rejected rows lives in importer/report.py, not in this module.\n11. Contributors: keep the public surface to is_valid_date; helpers stay private (leading underscore).\n12. Documentation for the CSV column conventions is in docs/csv-columns.md (separate file).\n13. Do not add third-party dependencies; the validator is vendored into several services.\n14. Type hints are required on public functions; run the project linters before pushing.\n15. Release notes for this module are collected under the 'dates' heading in CHANGELOG.md.\n16. Dates are exchanged as YYYY-MM-DD strings; time-of-day and zone are out of scope for this module.\n17. Validation must be pure and fast: no network, no locale lookups, no global state.\n18. Input comes from CSV imports and web forms, so surrounding whitespace is NOT tolerated; reject it.\n19. Month and day numbers are always zero padded to two digits, years to four digits.\n20. The validator returns a bool and never raises for malformed text; callers log rejects themselves.\n21. Historic dates before 1900 are not expected; the importer filters them before calling the validator.\n22. The nightly CI job runs the whole suite with a random seed per run and prints the seed on failure.\n23. When a seeded test fails, rerun with TEST_SEED=<value> to get the same inputs again.\n24. Performance budget: a million validations per second on a laptop core; avoid regexes with backtracking.\n25. Error reporting for rejected rows lives in importer/report.py, not in this module.\n26. Contributors: keep the public surface to is_valid_date; helpers stay private (leading underscore).\n27. Documentation for the CSV column conventions is in docs/csv-columns.md (separate file).\n28. Do not add third-party dependencies; the validator is vendored into several services.\n29. Type hints are required on public functions; run the project linters before pushing.\n30. Release notes for this module are collected under the 'dates' heading in CHANGELOG.md.\n31. Dates are exchanged as YYYY-MM-DD strings; time-of-day and zone are out of scope for this module.\n32. Validation must be pure and fast: no network, no locale lookups, no global state.\n33. Input comes from CSV imports and web forms, so surrounding whitespace is NOT tolerated; reject it.\n34. Month and day numbers are always zero padded to two digits, years to four digits.\n35. The validator returns a bool and never raises for malformed text; callers log rejects themselves.\n36. Historic dates before 1900 are not expected; the importer filters them before calling the validator.\n37. The nightly CI job runs the whole suite with a random seed per run and prints the seed on failure.\n38. When a seeded test fails, rerun with TEST_SEED=<value> to get the same inputs again.\n39. Performance budget: a million validations per second on a laptop core; avoid regexes with backtracking.\n40. Error reporting for rejected rows lives in importer/report.py, not in this module.\n41. Contributors: keep the public surface to is_valid_date; helpers stay private (leading underscore).\n42. Documentation for the CSV column conventions is in docs/csv-columns.md (separate file).\n43. Do not add third-party dependencies; the validator is vendored into several services.\n44. Type hints are required on public functions; run the project linters before pushing.\n45. Release notes for this module are collected under the 'dates' heading in CHANGELOG.md."
+    },
+    {
+      "assistant": "The notes describe conventions but nothing specific to this failure. I'll go back to the validator and think about which inputs the seeded test generates."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

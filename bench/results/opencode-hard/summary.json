@@ -1,0 +1,290 @@
+{
+  "conditions": {
+    "none": {
+      "all": {
+        "n": 10,
+        "completed": 4,
+        "rate": 0.4,
+        "ci95": [
+          0.168,
+          0.687
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 132.0,
+        "mean_steps": 15.3,
+        "mean_tool_calls": 18.8,
+        "mean_tokens_total": 526651,
+        "mean_tokens_io": 37230
+      },
+      "hard-bigdiff": {
+        "n": 2,
+        "completed": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.658
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 148.5,
+        "mean_steps": 15.5,
+        "mean_tool_calls": 24.5,
+        "mean_tokens_total": 492129,
+        "mean_tokens_io": 44769
+      },
+      "hard-hidden-state": {
+        "n": 4,
+        "completed": 4,
+        "rate": 1.0,
+        "ci95": [
+          0.51,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 92.2,
+        "mean_steps": 6.8,
+        "mean_tool_calls": 8.2,
+        "mean_tokens_total": 67130,
+        "mean_tokens_io": 11610
+      },
+      "hard-noisy": {
+        "n": 4,
+        "completed": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.49
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 163.4,
+        "mean_steps": 23.8,
+        "mean_tool_calls": 26.5,
+        "mean_tokens_total": 1003434,
+        "mean_tokens_io": 59082
+      }
+    },
+    "summary": {
+      "all": {
+        "n": 10,
+        "completed": 10,
+        "rate": 1.0,
+        "ci95": [
+          0.722,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 117.8,
+        "mean_steps": 8.9,
+        "mean_tool_calls": 10.9,
+        "mean_tokens_total": 124240,
+        "mean_tokens_io": 17923
+      },
+      "hard-bigdiff": {
+        "n": 2,
+        "completed": 2,
+        "rate": 1.0,
+        "ci95": [
+          0.342,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 144.3,
+        "mean_steps": 14,
+        "mean_tool_calls": 18.5,
+        "mean_tokens_total": 295704,
+        "mean_tokens_io": 34776
+      },
+      "hard-hidden-state": {
+        "n": 4,
+        "completed": 4,
+        "rate": 1.0,
+        "ci95": [
+          0.51,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 133.4,
+        "mean_steps": 9,
+        "mean_tool_calls": 9.8,
+        "mean_tokens_total": 100707,
+        "mean_tokens_io": 16451
+      },
+      "hard-noisy": {
+        "n": 4,
+        "completed": 4,
+        "rate": 1.0,
+        "ci95": [
+          0.51,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 89.0,
+        "mean_steps": 6.2,
+        "mean_tool_calls": 8.2,
+        "mean_tokens_total": 62040,
+        "mean_tokens_io": 10968
+      }
+    },
+    "log-tail": {
+      "all": {
+        "n": 10,
+        "completed": 4,
+        "rate": 0.4,
+        "ci95": [
+          0.168,
+          0.687
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 231.2,
+        "mean_steps": 24,
+        "mean_tool_calls": 32.7,
+        "mean_tokens_total": 803129,
+        "mean_tokens_io": 68473
+      },
+      "hard-bigdiff": {
+        "n": 2,
+        "completed": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.658
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 317.3,
+        "mean_steps": 18,
+        "mean_tool_calls": 29.5,
+        "mean_tokens_total": 256094,
+        "mean_tokens_io": 35166
+      },
+      "hard-hidden-state": {
+        "n": 4,
+        "completed": 4,
+        "rate": 1.0,
+        "ci95": [
+          0.51,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 197.3,
+        "mean_steps": 24,
+        "mean_tool_calls": 35.5,
+        "mean_tokens_total": 719820,
+        "mean_tokens_io": 64236
+      },
+      "hard-noisy": {
+        "n": 4,
+        "completed": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.49
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 222.2,
+        "mean_steps": 27,
+        "mean_tool_calls": 31.5,
+        "mean_tokens_total": 1159956,
+        "mean_tokens_io": 89364
+      }
+    },
+    "hop": {
+      "all": {
+        "n": 10,
+        "completed": 6,
+        "rate": 0.6,
+        "ci95": [
+          0.313,
+          0.832
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 148.8,
+        "mean_steps": 13.5,
+        "mean_tool_calls": 19.1,
+        "mean_tokens_total": 298738,
+        "mean_tokens_io": 31456
+      },
+      "hard-bigdiff": {
+        "n": 2,
+        "completed": 2,
+        "rate": 1.0,
+        "ci95": [
+          0.342,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 132.9,
+        "mean_steps": 15.5,
+        "mean_tool_calls": 20.5,
+        "mean_tokens_total": 577308,
+        "mean_tokens_io": 50140
+      },
+      "hard-hidden-state": {
+        "n": 4,
+        "completed": 4,
+        "rate": 1.0,
+        "ci95": [
+          0.51,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 167.1,
+        "mean_steps": 12.5,
+        "mean_tool_calls": 19,
+        "mean_tokens_total": 210651,
+        "mean_tokens_io": 25691
+      },
+      "hard-noisy": {
+        "n": 4,
+        "completed": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.49
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 138.4,
+        "mean_steps": 13.5,
+        "mean_tool_calls": 18.5,
+        "mean_tokens_total": 247540,
+        "mean_tokens_io": 27878
+      }
+    }
+  },
+  "errors": {
+    "none": 0,
+    "summary": 0,
+    "log-tail": 0,
+    "hop": 0
+  },
+  "tasks": {
+    "t15-noisy-log-parser": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "0/2",
+      "hop": "0/2"
+    },
+    "t16-noisy-finance-export": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "0/2",
+      "hop": "0/2"
+    },
+    "t17-bigdiff-carrier-migration": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "0/2",
+      "hop": "2/2"
+    },
+    "t18-hidden-stash-reserve": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t19-hidden-reverted-cache": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    }
+  }
+}

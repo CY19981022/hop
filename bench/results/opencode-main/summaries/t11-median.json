@@ -1,0 +1,16 @@
+{
+  "task": "t11-median",
+  "source": "opencode",
+  "text": "The task is to fix `median()` in `statkit/basic.py`. It currently sorts the input and returns only the single middle element (`s[len(s) // 2]`), which fails for even-length lists—the test expects the average of the two middle values (e.g. 2.5, not 3). Requirements: even-length input must return the mean of the two central elements, empty input must raise `ValueError`, and the original list must not be mutated.\n\nA pytest run showed one failing and one passing test. The culprit was identified and the fix was planned—compute the mean of the two middle elements when the length is even, and add an explicit empty-input check—but no edits were made before the session ended.\n\nRemaining work: implement the fix in `statkit/basic.py`, ensure it uses a sorted copy (so the input isn't modified), add the `ValueError` for empty input, and re-run `pytest -q` to confirm all tests pass. Consider edge cases such as odd lengths and a single element, which should continue returning that element.",
+  "duration_s": 73.48,
+  "tokens": {
+    "total": 8304,
+    "input": 6258,
+    "output": 229,
+    "reasoning": 25,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

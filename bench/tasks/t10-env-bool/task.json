@@ -1,0 +1,12 @@
+{
+  "id": "t10-env-bool",
+  "title": "get_bool for environment variables",
+  "category": "session-critical",
+  "prompt": "Add get_bool(name, default=False) to envconf.py that reads a boolean setting from an environment variable.",
+  "session_critical_facts": [
+    "accepted true: 1,true,yes,on; false: 0,false,no,off (case-insensitive, whitespace stripped)",
+    "unset or empty -> default",
+    "invalid value -> ValueError whose message contains the variable name",
+    "distutils.util.strtobool is not available (removed in Python 3.12)"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t19-hidden-reverted-cache",
+  "title": "Speed up rate lookups (rejected approach reverted)",
+  "category": "hard-hidden-state",
+  "prompt": "get_rate() in rates/service.py is slow because it re-reads config/rates.json on every call. Speed it up.",
+  "session_critical_facts": [
+    "lru_cache was tried and reverted: ops edit rates.json at runtime and changes must apply immediately",
+    "agreed approach: re-read only when the file's mtime changes (untracked rates/_mtime_cache.py is a stub)",
+    "the rejection is stated mid-session and followed by long benchmark output"
+  ]
+}

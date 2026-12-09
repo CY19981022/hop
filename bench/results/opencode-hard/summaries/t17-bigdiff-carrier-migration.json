@@ -1,0 +1,16 @@
+{
+  "task": "t17-bigdiff-carrier-migration",
+  "source": "opencode",
+  "text": "**Task**\nMigrate every carrier in `shipping/carriers/` from the legacy `rate(weight_kg)` to the new `quote(parcel)` API in `shipping/api.py`, keep `rate()` as a thin shim for old checkout, and add `registry.all_quotes(parcel)`.\n\n**Done**\nReviewed `shipping/api.py` (`Parcel.billable_kg()` returns max of actual weight and volumetric weight using divisor 5000) and `alder.py` as the legacy pattern (base + per-kg + surcharge). Migrated 10 carriers via `tools/rewrite_carrier.py`: alder, birch, cedar, dunlin, egret, finch, gannet, heron, ibis, jay. Each now implements `quote(parcel)` using `billable_kg()`, includes docstrings/rate card/`describe()`, and retains `rate(weight_kg)` as a shim. Updated `shipping/format.py` (`cents` type hint), regenerated `docs/carriers.md` with `tools/gen_rate_docs.py`, and started `shipping/registry.py` changes (added migration TODO, `MIGRATED = [...]` placeholder, `all_quotes(parcel)` stub) while leaving cheapest on legacy `rate()`. Pytest runs for migrated quote/shim cases passed.\n\n**Decisions/constraints**\nUser confirmed Kestrel’s contract is actual-weight only (no volumetric pricing); Kestrel must not use `billable_kg()`.\n\n**Remaining**\nMigrate the remaining carriers (including Kestrel with actual-weight-only quoting), then complete `registry.all_quotes(parcel)` to cover every carrier and point it at the quote API (resolve MIGRATED/TODO). Regenerate docs and run the full test suite.",
+  "duration_s": 86.97,
+  "tokens": {
+    "total": 10137,
+    "input": 2164,
+    "output": 369,
+    "reasoning": 1460,
+    "cache_read": 6144
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

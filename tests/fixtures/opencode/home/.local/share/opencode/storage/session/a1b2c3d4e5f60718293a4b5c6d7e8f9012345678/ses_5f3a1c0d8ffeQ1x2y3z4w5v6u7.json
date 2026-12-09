@@ -1,0 +1,11 @@
+{
+  "id": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "version": "1.19.6",
+  "projectID": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "directory": "/home/dev/acme-todo",
+  "title": "Fix due-date timezone parsing",
+  "time": {
+    "created": 1796000062000,
+    "updated": 1796000095000
+  }
+}

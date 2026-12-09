@@ -1,0 +1,354 @@
+"""Module F: `hop watch -- <agent>` wrapper mode, end-to-end with fake CLI scripts.
+
+The fake CLIs live in a temp dir that is the only agent dir on PATH; no real agent is started,
+HOME points at a temp dir.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import pytest
+from f_resume_watch_support import isolated_agent_home, timeout_guard  # noqa: F401
+
+from hop.cli import main
+from hop.commands import watch
+from hop.limits import LimitState
+
+LIMIT = {
+    "claude": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+    "codex": "You\u2019ve hit your usage limit. Try again at 3:42 PM.",
+    "gemini": "[API Error: RESOURCE_EXHAUSTED] You have exhausted your daily quota on this model.",
+    "opencode": "AI_APICallError: Rate limit exceeded",
+}
+
+
+def make_agent(bindir: Path, name: str, *, limit: bool, hang: float = 0.0, rc: int = 0) -> None:
+    """A fake agent CLI: logs its argv, prints some work, optionally a limit error, then hangs."""
+    bindir.mkdir(exist_ok=True)
+    msg = LIMIT[name] if limit else "all done"
+    p = bindir / name
+    p.write_text(
+        f"#!{sys.executable}\n"
+        "import json, os, sys, time\n"
+        f"with open({str(bindir / (name + '.calls.jsonl'))!r}, 'a') as f:\n"
+        "    f.write(json.dumps({'argv': sys.argv, 'cwd': os.getcwd()}) + '\\n')\n"
+        "print('\\x1b[32mworking on todo/parser.py\\x1b[0m', flush=True)\n"
+        f"print({msg!r}, flush=True)\n"
+        f"time.sleep({hang})\n"
+        f"sys.exit({rc})\n"
+    )
+    p.chmod(0o755)
+
+
+def calls(bindir: Path, name: str) -> list[dict]:
+    f = bindir / f"{name}.calls.jsonl"
+    return [json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
+
+
+@pytest.fixture
+def bindir(tmp_path, monkeypatch) -> Path:
+    d = tmp_path / "fakebin"
+    d.mkdir()
+    git = shutil.which("git")
+    assert git
+    monkeypatch.setenv("PATH", os.pathsep.join([str(d), str(Path(git).parent)]))
+    return d
+
+
+def test_no_limit_passes_exit_code_through(repo, bindir, capsys):
+    make_agent(bindir, "claude", limit=False, rc=5)
+    assert main(["watch", "--once", "--cwd", str(repo), "--", "claude", "-p", "hi"]) == 5
+    assert "all done" in capsys.readouterr().out
+    assert calls(bindir, "claude")[0]["argv"][1:] == ["-p", "hi"]
+    assert not (repo / ".hop" / "limits.json").exists()
+
+
+def test_limit_kills_child_packs_and_switches(repo, bindir, capsys):
+    make_agent(bindir, "claude", limit=True, hang=60)
+    make_agent(bindir, "codex", limit=False)
+    t0 = time.monotonic()
+    rc = main(
+        [
+            "watch",
+            "--once",
+            "--cwd",
+            str(repo),
+            "--on-limit",
+            "switch",
+            "--kill-grace",
+            "1",
+            "--",
+            "claude",
+        ]
+    )
+    assert time.monotonic() - t0 < 20, "the limited child must be stopped, not waited for"
+    assert rc == 0
+    cap = capsys.readouterr()
+    assert "claude hit a usage limit" in cap.err and "pack:" in cap.err
+    (call,) = calls(bindir, "codex")
+    prompt = call["argv"][1]
+    pack_md = Path(prompt.split("Hop handoff pack at ")[1].split(" - ")[0])
+    assert pack_md.exists() and pack_md.parent == repo.resolve() / ".hop"
+    pack = json.loads(pack_md.with_suffix(".json").read_text())
+    assert pack["source_agent"] == "claude" and pack["target_agent"] == "codex"
+    assert "session limit" in pack["limit_event"]["message"]
+    assert Path(call["cwd"]).resolve() == repo.resolve()
+    st = LimitState.for_cwd(repo)
+    assert st.is_limited("claude") and st.relays[-1] == {
+        **st.relays[-1],
+        "from": "claude",
+        "to": "codex",
+    }
+
+
+def test_chain_until_max_hops(repo, bindir, capsys):
+    for name in ("claude", "codex", "gemini", "opencode"):
+        make_agent(bindir, name, limit=True)
+    rc = main(
+        [
+            "watch",
+            "--cwd",
+            str(repo),
+            "--on-limit",
+            "switch",
+            "--max-hops",
+            "2",
+            "--",
+            "claude",
+        ]
+    )
+    assert rc == 0
+    assert len(calls(bindir, "codex")) == 1 and len(calls(bindir, "gemini")) == 1
+    assert calls(bindir, "opencode") == []
+    err = capsys.readouterr().err
+    assert "--max-hops 2 reached" in err
+    st = LimitState.for_cwd(repo)
+    assert {"claude", "codex", "gemini"} <= set(st.limited)
+
+
+def test_no_ping_pong_when_everyone_is_limited(repo, bindir, capsys):
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=True)
+    rc = main(
+        [
+            "watch",
+            "--cwd",
+            str(repo),
+            "--on-limit",
+            "switch",
+            "--prefer",
+            "claude,codex",
+            "--",
+            "claude",
+        ]
+    )
+    assert rc == 0
+    assert len(calls(bindir, "claude")) == 1 and len(calls(bindir, "codex")) == 1
+    assert "no fallback agent available" in capsys.readouterr().err
+
+
+def test_limited_agent_stays_skipped_across_runs(repo, bindir):
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    make_agent(bindir, "gemini", limit=False)
+    assert (
+        main(["watch", "--once", "--cwd", str(repo), "--on-limit", "switch", "--", "claude"]) == 0
+    )
+    # second run starting from gemini: claude is still in cooldown, codex is next
+    make_agent(bindir, "gemini", limit=True)
+    assert (
+        main(["watch", "--once", "--cwd", str(repo), "--on-limit", "switch", "--", "gemini"]) == 0
+    )
+    assert len(calls(bindir, "claude")) == 1  # never relaunched as a target
+    assert len(calls(bindir, "codex")) == 2
+
+
+def test_prompt_mode_without_terminal_only_packs(repo, bindir, capsys):
+    make_agent(bindir, "gemini", limit=True)
+    make_agent(bindir, "opencode", limit=False)
+    assert main(["watch", "--cwd", str(repo), "--", "gemini"]) == 0  # default --on-limit prompt
+    assert calls(bindir, "opencode") == []
+    err = capsys.readouterr().err
+    assert "next: opencode --prompt" in err
+    assert list((repo / ".hop").glob("pack-*.md"))
+
+
+def test_prompt_mode_confirmed_via_injection(repo, bindir):
+    import argparse
+
+    make_agent(bindir, "opencode", limit=True)
+    make_agent(bindir, "claude", limit=False)
+    p = argparse.ArgumentParser()
+    watch.add_arguments(p)
+    args = p.parse_args(["--once", "--cwd", str(repo), "--", "opencode"])
+    asked = []
+    rc = watch.run(args, confirm=lambda q: asked.append(q) or True)
+    assert rc == 0 and asked == ["Switch to claude now?"]
+    assert len(calls(bindir, "claude")) == 1
+
+
+def test_pack_only_mode_and_explicit_target(repo, bindir, capsys):
+    make_agent(bindir, "codex", limit=True)
+    make_agent(bindir, "gemini", limit=False)
+    rc = main(
+        [
+            "watch",
+            "--cwd",
+            str(repo),
+            "--on-limit",
+            "pack",
+            "--to",
+            "gemini",
+            "--mode",
+            "exec",
+            "--target-arg=--model",
+            "--target-arg",
+            "flash",
+            "--",
+            "codex",
+        ]
+    )
+    assert rc == 0
+    assert calls(bindir, "gemini") == []
+    err = capsys.readouterr().err
+    assert "next: gemini -p --model flash" in err
+    assert "parser.py" not in err.split("usage limit")[1].splitlines()[0]  # only the limit line
+
+
+def test_unknown_wrapped_command_uses_all_patterns(repo, bindir, tmp_path):
+    script = bindir / "my-agent-wrapper"
+    script.write_text(f"#!{sys.executable}\nprint({LIMIT['gemini']!r})\n")
+    script.chmod(0o755)
+    make_agent(bindir, "claude", limit=False)
+    assert (
+        main(
+            [
+                "watch",
+                "--once",
+                "--cwd",
+                str(repo),
+                "--on-limit",
+                "switch",
+                "--",
+                "my-agent-wrapper",
+            ]
+        )
+        == 0
+    )
+    assert len(calls(bindir, "claude")) == 1
+    assert LimitState.for_cwd(repo).is_limited("gemini")
+
+
+def test_missing_command(repo, bindir, capsys):
+    assert main(["watch", "--once", "--cwd", str(repo), "--", "claude"]) == 1
+    assert "not found on PATH" in capsys.readouterr().err
+
+
+def test_needs_agent_or_command(repo, capsys):
+    assert main(["watch", "--once", "--cwd", str(repo)]) == 1
+    assert "--agent" in capsys.readouterr().err
+
+
+def test_agent_from_command():
+    assert watch.agent_from_command(["/usr/bin/claude", "-p"]) == "claude"
+    assert watch.agent_from_command([r"C:\npm\codex.CMD"]) == "codex"
+    assert watch.agent_from_command(["gemini.exe"]) == "gemini"
+    assert watch.agent_from_command(["npx"]) is None and watch.agent_from_command([]) is None
+
+
+def test_bootstrap_echo_is_not_a_limit(repo, bindir):
+    """The next TUI echoes the bootstrap prompt; that must not trigger a second hop."""
+    make_agent(bindir, "claude", limit=True)
+    echo = bindir / "opencode"
+    echo.write_text(
+        f"#!{sys.executable}\nimport sys, json\n"
+        f"open({str(bindir / 'opencode.calls.jsonl')!r}, 'a').write(json.dumps({{'argv': sys.argv}}) + '\\n')\n"
+        "print(sys.argv[-1])\n"
+    )
+    echo.chmod(0o755)
+    rc = main(
+        [
+            "watch",
+            "--once",
+            "--cwd",
+            str(repo),
+            "--on-limit",
+            "switch",
+            "--prefer",
+            "opencode",
+            "--",
+            "claude",
+        ]
+    )
+    assert rc == 0 and len(calls(bindir, "opencode")) == 1
+    assert not LimitState.for_cwd(repo).is_limited("opencode")
+
+
+@pytest.mark.skipif(os.name != "posix", reason="pty is POSIX only")
+def test_run_child_through_pty(tmp_path):
+    import io
+
+    script = tmp_path / "tui"
+    script.write_text(
+        f"#!{sys.executable}\nimport sys, time\n"
+        "print('tty' if sys.stdout.isatty() else 'pipe', flush=True)\n"
+        f"print({LIMIT['codex']!r}, flush=True)\ntime.sleep(30)\n"
+    )
+    script.chmod(0o755)
+    out = io.StringIO()
+    t0 = time.monotonic()
+    res = watch.run_child([str(script)], tmp_path, "codex", out=out, use_pty=True, kill_grace=1)
+    assert time.monotonic() - t0 < 15
+    assert res.event is not None and res.event.agent == "codex"
+    assert "tty" in res.tail
+
+
+def test_session_for_pack_prefers_adapter_session(tmp_path):
+    from hop.model import LimitEvent, Session
+
+    ev = LimitEvent(agent="claude", message="limit")
+    real = Session(agent="claude", session_id="abc")
+    s = watch.session_for_pack("claude", tmp_path, ev, "tail", loader=lambda a, c: real)
+    assert s is real and s.limit_events == [ev]
+    s2 = watch.session_for_pack("claude", tmp_path, ev, "l1\n\nl2", loader=lambda a, c: None)
+    assert s2.session_id.startswith("hop-watch-") and s2.messages[0].text == "l1\nl2"
+    assert s2.limit_events == [ev] and s2.warnings
+
+
+def test_watch_passes_pack_options_to_builder(repo, bindir, monkeypatch):
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    seen = {}
+    import hop.commands.resume as resume_mod
+
+    real = resume_mod.build_pack
+
+    def spy(cwd, session=None, **kw):
+        seen.update(kw)
+        return real(cwd, session, **kw)
+
+    monkeypatch.setattr(resume_mod, "build_pack", spy)
+    rc = main(
+        [
+            "watch",
+            "--cwd",
+            str(repo),
+            "--on-limit",
+            "pack",
+            "--max-tokens",
+            "500",
+            "--rerun-timeout",
+            "9",
+            "--",
+            "claude",
+        ]
+    )
+    assert rc == 0
+    assert seen["max_tokens"] == 500 and seen["rerun_timeout"] == 9.0
+    assert seen["rerun_tests"] is False

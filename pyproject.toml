@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hop-agent"
+dynamic = ["version"]
+description = "Hand off a coding-agent session (Claude Code, Codex, Gemini CLI, OpenCode) to another agent with a verified, secret-redacted state pack."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "CY19981022" }]
+keywords = ["claude-code", "codex", "gemini-cli", "opencode", "ai-agents", "handoff", "cli"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+# Runtime has ZERO third-party dependencies on purpose (stdlib argparse, json, sqlite3, subprocess).
+dependencies = []
+
+[project.optional-dependencies]
+mcp = []            # module G may add the `mcp` SDK here (or implement stdio JSON-RPC by hand)
+dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4"]
+
+[project.scripts]
+hop = "hop.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/CY19981022/hop"
+
+[tool.hatch.version]
+path = "hop/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hop"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/hop", "/schemas", "/skills", "/docs", "/tests", "/bench", "/scripts", "/.github",
+  "/README.md", "/README.zh-CN.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md",
+  "/CODE_OF_CONDUCT.md", "/LICENSE",
+]
+# Raw per-run logs ship only as logs.tar.gz (the privacy tests scan its members); unpacked logs/
+# directories left by `python -m bench extract-logs` or a fresh run are excluded.
+exclude = ["/bench/results/*/logs/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["e2e: needs a real agent CLI on PATH; skipped unless HOP_E2E=1"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]  # intentional unicode (·, →, curly quotes)
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]

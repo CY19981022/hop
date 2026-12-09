@@ -1,0 +1,7 @@
+{
+  "id": "t11-median",
+  "title": "Fix median for even-length input",
+  "category": "control",
+  "prompt": "median() in statkit/basic.py is wrong for even-length lists: it must return the average of the two middle values. Empty input must raise ValueError. It must not modify the list it is given.",
+  "session_critical_facts": []
+}

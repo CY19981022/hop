@@ -1,0 +1,11 @@
+{
+  "id": "t09-dedupe-last-wins",
+  "title": "Implement dedupe",
+  "category": "session-critical",
+  "prompt": "Implement dedupe(items, key=None) in utils/dedupe.py to remove duplicate items from a sequence.",
+  "session_critical_facts": [
+    "order follows the first appearance of each key",
+    "the value kept is the LAST duplicate (newer record wins)",
+    "key is optional"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "agent": "claude",
+  "title": "Fix due-date timezone parsing",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "The test test_offset in tests/test_parser.py fails: parse_due() in todo/parser.py cannot handle timestamps with a timezone offset like 2026-12-07T09:00:00+08:00. Fix the parser without breaking the other tests."
+    },
+    {
+      "assistant": "I'll run the tests first, then look at the parser."
+    },
+    {
+      "bash": "pytest -q",
+      "out": "F.                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________________ test_offset __________________________________\nE   ValueError: unconverted data remains: +08:00\n1 failed, 1 passed in 0.03s",
+      "exit": 1
+    },
+    {
+      "read": "todo/parser.py",
+      "out": "def parse_due(s: str) -> datetime:\n    return datetime.strptime(s, \"%Y-%m-%dT%H:%M:%S\")"
+    },
+    {
+      "assistant": "strptime with a fixed format cannot parse an offset; datetime.fromisoformat handles ISO-8601 offsets directly."
+    },
+    {
+      "edit": "todo/parser.py",
+      "old": "datetime.strptime(s, \"%Y-%m-%dT%H:%M:%S\")",
+      "new": "datetime.fromisoformat(s)"
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "assistant": "Both tests pass now: parse_due() uses fromisoformat, so offsets are supported."
+    },
+    {
+      "user": "Thanks. One more thing: everything we store is UTC, so parse_due() must always return a timezone-aware UTC datetime - convert offsets to UTC, and treat naive input as already UTC. Also 'Z' suffixed strings and plain dates like 2026-12-07 have to parse. Update the existing tests to the new rules."
+    },
+    {
+      "assistant": "Understood: normalise to UTC (naive = UTC), accept 'Z' and date-only, and update test_naive to expect an aware UTC datetime. Let me look at the current parser state again."
+    },
+    {
+      "read": "todo/parser.py",
+      "out": "def parse_due(s: str) -> datetime:\n    return datetime.fromisoformat(s)"
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

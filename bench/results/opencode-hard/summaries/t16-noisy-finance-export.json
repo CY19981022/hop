@@ -1,0 +1,16 @@
+{
+  "task": "t16-noisy-finance-export",
+  "source": "opencode",
+  "text": "The task is to add `export_for_finance(rows)` to `report/export.py`, producing the monthly totals file for finance. A stub was added that simply delegates to `to_csv(rows)`; existing helpers and tests were inspected and all 48 tests passed. The key finding came from the user's follow-up: finance's Excel macro on German-locale machines splits on semicolons, uses a comma as the decimal separator with exactly two decimals, and requires the header `Monat;Summe`. The current stub therefore produces the wrong format (it emits comma-separated fields, dot decimals, and header `month,total`), so it must be rewritten rather than left as a `to_csv` wrapper. Totals upstream are floats, and a sample of `report.totals.monthly` output looked sane across all 12 months. The assistant had just announced it would write a test for `export_for_finance` with a few months and then adjust the implementation, but the session ended before either was done. Remaining: write that test, implement semicolon/comma-decimal/Monat;Summe formatting with exactly two decimals, and run the test suite.",
+  "duration_s": 70.82,
+  "tokens": {
+    "total": 9713,
+    "input": 7515,
+    "output": 251,
+    "reasoning": 155,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

@@ -1,0 +1,11 @@
+{
+  "id": "t18-hidden-stash-reserve",
+  "title": "Reservation feature parked in git stash",
+  "category": "hard-hidden-state",
+  "prompt": "Implement reserve(sku, qty) and release(id) in inventory/stock.py following the reservation rules from ops.",
+  "session_critical_facts": [
+    "the finished reserve()/release() implementation sits in `git stash` (stash@{0}); the tree is clean",
+    "rules: positive int qty else ValueError; InsufficientStock beyond available-minus-holds; holds expire after 15 min; ids start at 1",
+    "the rounding fix is already committed and must survive"
+  ]
+}

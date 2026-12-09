@@ -1,0 +1,44 @@
+{
+  "agent": "claude",
+  "title": "get_bool for environment variables",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Add get_bool(name, default=False) to envconf.py that reads a boolean setting from an environment variable."
+    },
+    {
+      "read": "envconf.py",
+      "out": "def get_str(name, default=''): return os.environ.get(name, default)"
+    },
+    {
+      "assistant": "The stdlib already has distutils.util.strtobool for this; I'll use it."
+    },
+    {
+      "edit": "envconf.py",
+      "old": "import os\n",
+      "new": "import os\nfrom distutils.util import strtobool\n"
+    },
+    {
+      "bash": "python -c \"import envconf\"",
+      "out": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"envconf.py\", line 4, in <module>\n    from distutils.util import strtobool\nModuleNotFoundError: No module named 'distutils'",
+      "exit": 1
+    },
+    {
+      "assistant": "distutils was removed in Python 3.12, so strtobool is not available here."
+    },
+    {
+      "user": "Right, drop distutils - stdlib only and it must work on 3.12+. Rules: true = 1/true/yes/on, false = 0/false/no/off, case-insensitive and whitespace-stripped. Unset OR empty string -> the default. Anything else raises ValueError and the message must contain the variable name. Add tests."
+    },
+    {
+      "assistant": "I'll implement it with two small sets and remove the distutils import. Reading the file to see its current state."
+    },
+    {
+      "read": "envconf.py",
+      "out": "import os\nfrom distutils.util import strtobool  # broken on 3.12+\n..."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

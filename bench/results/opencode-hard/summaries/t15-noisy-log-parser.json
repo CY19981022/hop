@@ -1,0 +1,16 @@
+{
+  "task": "t15-noisy-log-parser",
+  "source": "opencode",
+  "text": "The task is adding bracketed-format support (`[07/Dec/2026:09:00:00 +0800] WARN msg`) to `parse_line()` in `metrics/parse.py`. Work so far added a `_BRACKET` regex and a bracketed branch before the existing key=value branch, but the edit only shows the branch, so verify `_BRACKET` is actually defined. The bracketed branch currently returns a `datetime`, which is wrong.\n\nRequirements learned from the user: `ts` must be an integer of epoch milliseconds in UTC for both formats, never a datetime (dashboards do arithmetic). Unknown/unparseable lines must return `None` instead of raising `ValueError`, since the ingester receives garbage. The full suite was green (48 tests) but contains no bracketed-format coverage; `data/sample.log` only has key=value lines.\n\nRemaining: fix the bracketed branch to convert to `int(ts.timestamp() * 1000)` (offset handled by `%z`), change the key=value branch to return `None` on no match, confirm `_BRACKET` exists, add tests for bracketed parsing (including non-UTC offsets), `None` on garbage, and integer `ts`, then run the whole suite.",
+  "duration_s": 74.14,
+  "tokens": {
+    "total": 10278,
+    "input": 7791,
+    "output": 277,
+    "reasoning": 418,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

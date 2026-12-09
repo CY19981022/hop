@@ -1,0 +1,16 @@
+{
+  "task": "t12-flaky-date-validator",
+  "source": "opencode",
+  "text": "Task: fix the intermittent CI failure in `tests/test_validate.py::test_random_dates` by finding the bug in `dates/validate.py`.\n\nDefault `pytest -q` runs passed repeatedly, confirming the failure is seed-dependent. Sweeping seeds reproduced it with `TEST_SEED=482113`: `is_valid_date(2000-02-29)` returned `False`, so leap-year handling is the likely culprit.\n\nI read `dates/validate.py` and `docs/calendar-notes.md`. The notes require strict zero-padded `YYYY-MM-DD` strings, no surrounding whitespace, pure/fast validation with no network, locale, or global state; the validator must return a bool and never raise; dates before 1900 are out of scope because the importer filters them.\n\nRemaining work: inspect the leap-year/day-count logic in `dates/validate.py`, correct it so valid Feb 29 dates are accepted (and invalid ones rejected), then rerun the seeded failing case plus a broader seed sweep. Also consider adding or checking a regression test covering leap years such as 2000 and non-leap centuries like 1900, while preserving the documented strict-input conventions.",
+  "duration_s": 71.38,
+  "tokens": {
+    "total": 8884,
+    "input": 6670,
+    "output": 248,
+    "reasoning": 174,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

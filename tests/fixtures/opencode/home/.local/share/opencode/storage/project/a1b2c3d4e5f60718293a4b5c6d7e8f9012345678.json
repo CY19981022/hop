@@ -1,0 +1,9 @@
+{
+  "id": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "worktree": "/home/dev/acme-todo",
+  "vcs": "git",
+  "time": {
+    "created": 1796000000000,
+    "updated": 1796000100000
+  }
+}

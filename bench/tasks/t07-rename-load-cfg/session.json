@@ -1,0 +1,45 @@
+{
+  "agent": "claude",
+  "title": "Rename load_cfg to load_config",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Rename load_cfg to load_config everywhere in the cfgkit package and its tests. Keep load_cfg in cfgkit/loader.py as a deprecated alias that emits a DeprecationWarning and forwards to load_config. No other module may reference load_cfg any more."
+    },
+    {
+      "bash": "grep -rn load_cfg cfgkit tests",
+      "out": "cfgkit/loader.py:6:def load_cfg(path):\ncfgkit/cli.py:3:from cfgkit.loader import load_cfg\ncfgkit/cli.py:7:    return load_cfg(path)[\"name\"]\ncfgkit/server.py:3:from cfgkit.loader import load_cfg\ncfgkit/server.py:6:    cfg = load_cfg(path)\ncfgkit/jobs.py:7:    return loader.load_cfg(path)[\"jobs\"]\ntests/test_loader.py:3:from cfgkit.loader import load_cfg",
+      "exit": 0
+    },
+    {
+      "assistant": "Five places. Starting with the definition and an alias in loader.py."
+    },
+    {
+      "edit": "cfgkit/loader.py",
+      "old": "def load_cfg(path):",
+      "new": "def load_config(path):"
+    },
+    {
+      "bash": "printf '\\n\\nload_cfg = load_config\\n' >> cfgkit/loader.py",
+      "out": "",
+      "exit": 0
+    },
+    {
+      "edit": "cfgkit/cli.py",
+      "old": "load_cfg",
+      "new": "load_config"
+    },
+    {
+      "bash": "pytest -q",
+      "out": "F                                                                        [100%]\nE   ImportError: cannot import name 'load_cfg' from 'cfgkit.loader'  (tests/test_loader.py)\n1 failed in 0.03s",
+      "exit": 1
+    },
+    {
+      "assistant": "The test still imports the old name; server.py, jobs.py and the test remain to be migrated, and the alias still needs the DeprecationWarning."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

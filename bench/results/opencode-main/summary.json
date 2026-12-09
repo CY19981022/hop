@@ -1,0 +1,344 @@
+{
+  "conditions": {
+    "none": {
+      "all": {
+        "n": 28,
+        "completed": 15,
+        "rate": 0.5357142857142857,
+        "ci95": [
+          0.358,
+          0.705
+        ],
+        "timeouts": 1,
+        "mean_duration_s": 148.9,
+        "mean_steps": 10.0,
+        "mean_tool_calls": 12.5,
+        "mean_tokens_total": 202978,
+        "mean_tokens_io": 15270
+      },
+      "control": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 158.5,
+        "mean_steps": 7.5,
+        "mean_tool_calls": 11.7,
+        "mean_tokens_total": 60532,
+        "mean_tokens_io": 8692
+      },
+      "git-state": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 129.7,
+        "mean_steps": 7.5,
+        "mean_tool_calls": 11,
+        "mean_tokens_total": 58541,
+        "mean_tokens_io": 8365
+      },
+      "session-critical": {
+        "n": 16,
+        "completed": 3,
+        "rate": 0.1875,
+        "ci95": [
+          0.066,
+          0.43
+        ],
+        "timeouts": 1,
+        "mean_duration_s": 152.5,
+        "mean_steps": 11.8,
+        "mean_tool_calls": 13.4,
+        "mean_tokens_total": 310559,
+        "mean_tokens_io": 20326
+      }
+    },
+    "summary": {
+      "all": {
+        "n": 28,
+        "completed": 27,
+        "rate": 0.9642857142857143,
+        "ci95": [
+          0.823,
+          0.994
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 135.1,
+        "mean_steps": 7.8,
+        "mean_tool_calls": 9.6,
+        "mean_tokens_total": 68632,
+        "mean_tokens_io": 10438
+      },
+      "control": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 120.0,
+        "mean_steps": 6.5,
+        "mean_tool_calls": 8.5,
+        "mean_tokens_total": 53679,
+        "mean_tokens_io": 8869
+      },
+      "git-state": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 157.3,
+        "mean_steps": 9.7,
+        "mean_tool_calls": 12.5,
+        "mean_tokens_total": 86724,
+        "mean_tokens_io": 12249
+      },
+      "session-critical": {
+        "n": 16,
+        "completed": 15,
+        "rate": 0.9375,
+        "ci95": [
+          0.717,
+          0.989
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 132.5,
+        "mean_steps": 7.6,
+        "mean_tool_calls": 8.9,
+        "mean_tokens_total": 67455,
+        "mean_tokens_io": 10347
+      }
+    },
+    "log-tail": {
+      "all": {
+        "n": 28,
+        "completed": 28,
+        "rate": 1.0,
+        "ci95": [
+          0.879,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 119.1,
+        "mean_steps": 7.0,
+        "mean_tool_calls": 8.2,
+        "mean_tokens_total": 64081,
+        "mean_tokens_io": 10060
+      },
+      "control": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 84.4,
+        "mean_steps": 5.5,
+        "mean_tool_calls": 6.3,
+        "mean_tokens_total": 49174,
+        "mean_tokens_io": 9558
+      },
+      "git-state": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 143.5,
+        "mean_steps": 8.7,
+        "mean_tool_calls": 10.8,
+        "mean_tokens_total": 81699,
+        "mean_tokens_io": 11235
+      },
+      "session-critical": {
+        "n": 16,
+        "completed": 16,
+        "rate": 1.0,
+        "ci95": [
+          0.806,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 123.0,
+        "mean_steps": 7,
+        "mean_tool_calls": 7.9,
+        "mean_tokens_total": 63064,
+        "mean_tokens_io": 9808
+      }
+    },
+    "hop": {
+      "all": {
+        "n": 28,
+        "completed": 28,
+        "rate": 1.0,
+        "ci95": [
+          0.879,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 139.7,
+        "mean_steps": 7.9,
+        "mean_tool_calls": 11.0,
+        "mean_tokens_total": 76635,
+        "mean_tokens_io": 12370
+      },
+      "control": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 160.3,
+        "mean_steps": 8.7,
+        "mean_tool_calls": 13.3,
+        "mean_tokens_total": 83310,
+        "mean_tokens_io": 11118
+      },
+      "git-state": {
+        "n": 6,
+        "completed": 6,
+        "rate": 1.0,
+        "ci95": [
+          0.61,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 128.1,
+        "mean_steps": 8.7,
+        "mean_tool_calls": 12.3,
+        "mean_tokens_total": 84733,
+        "mean_tokens_io": 11965
+      },
+      "session-critical": {
+        "n": 16,
+        "completed": 16,
+        "rate": 1.0,
+        "ci95": [
+          0.806,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 136.4,
+        "mean_steps": 7.2,
+        "mean_tool_calls": 9.7,
+        "mean_tokens_total": 71096,
+        "mean_tokens_io": 12992
+      }
+    }
+  },
+  "errors": {
+    "none": 0,
+    "summary": 0,
+    "log-tail": 0,
+    "hop": 0
+  },
+  "tasks": {
+    "t01-tz-parse": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t02-slug-limit": {
+      "none": "0/2",
+      "summary": "1/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t03-deep-merge": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t04-money-rounding": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t05-rate-limiter": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t06-csv-report": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t07-rename-load-cfg": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t08-paginate-off-by-one": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t09-dedupe-last-wins": {
+      "none": "1/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t10-env-bool": {
+      "none": "0/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t11-median": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t12-flaky-date-validator": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t13-finish-merge": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    },
+    "t14-money-staged-wip": {
+      "none": "2/2",
+      "summary": "2/2",
+      "log-tail": "2/2",
+      "hop": "2/2"
+    }
+  }
+}

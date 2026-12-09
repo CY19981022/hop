@@ -1,0 +1,23 @@
+{
+  "id": "prt_00090000000bbbb",
+  "sessionID": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "messageID": "msg_00030000000aaaa",
+  "type": "tool",
+  "tool": "bash",
+  "callID": "call_oc3",
+  "state": {
+    "status": "completed",
+    "input": {
+      "command": "pytest -x -q"
+    },
+    "output": "============================= test session starts ==============================\ncollected 15 items\n\ntests/test_parser.py .....F.......                                       [ 80%]\ntests/test_cli.py ...                                                    [100%]\n\n=================================== FAILURES ===================================\n____________________________ test_parse_due_date _______________________________\n    def test_parse_due_date():\n>       assert parse_due(\"2026-12-07T09:00:00+08:00\") == datetime(2026, 12, 7, 1, 0, tzinfo=timezone.utc)\nE       AssertionError: assert datetime.datetime(2026, 12, 7, 9, 0, tzinfo=...) == datetime.datetime(2026, 12, 7, 1, 0, tzinfo=...)\ntests/test_parser.py:31: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_parser.py::test_parse_due_date - AssertionError: assert datetime(2026, 12, 7, 9, 0) == datetime(2026, 12, 7, 1, 0)\n========================= 1 failed, 14 passed in 0.41s =========================\n",
+    "title": "bash",
+    "metadata": {
+      "exit": 1
+    },
+    "time": {
+      "start": 1796000085000,
+      "end": 1796000087000
+    }
+  }
+}

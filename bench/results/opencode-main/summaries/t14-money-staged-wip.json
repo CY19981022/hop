@@ -1,0 +1,16 @@
+{
+  "task": "t14-money-staged-wip",
+  "source": "opencode",
+  "text": "Task: Finish the `Money` class in `shop/money.py` so it supports `+`, `-`, and multiplication by a number, following the project’s tests.\n\nWhat was done: `shop/money.py` was inspected and it was noted that `Money` stores values as integer cents. `__add__` and `__sub__` were implemented to operate on two `Money` instances and return `NotImplemented` for non-`Money` operands. A `test_add_sub` was added to `tests/test_money.py`. `pytest -q` was run and passed (2 passed). The modified `shop/money.py` and `tests/test_money.py` were then staged with `git add`.\n\nDecisions/notes: Addition and subtraction are currently limited to `Money` operands; the expected multiplication behavior (scalar multiplication, including any reflected operation) should be confirmed against the existing tests.\n\nRemaining: Implement multiplication by a number in `Money` to satisfy the tests, run `pytest -q` to verify, and then stage/commit the completed work. The current staged changes cover add/sub only and do not yet fulfill the full task.",
+  "duration_s": 74.42,
+  "tokens": {
+    "total": 8008,
+    "input": 704,
+    "output": 248,
+    "reasoning": 912,
+    "cache_read": 6144
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

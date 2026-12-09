@@ -1,0 +1,2 @@
+# Task repos are invented sample projects (not Hop code); keep them out of Hop lint/format runs.
+exclude = ["*"]

@@ -1,0 +1,23 @@
+{
+  "id": "prt_00080000000bbbb",
+  "sessionID": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "messageID": "msg_00030000000aaaa",
+  "type": "tool",
+  "tool": "edit",
+  "callID": "call_oc2",
+  "state": {
+    "status": "completed",
+    "input": {
+      "filePath": "/home/dev/acme-todo/todo/parser.py",
+      "oldString": "return datetime.strptime(s, '%Y-%m-%dT%H:%M:%S')",
+      "newString": "return datetime.fromisoformat(s)"
+    },
+    "output": "Edit applied successfully.",
+    "title": "edit",
+    "metadata": {},
+    "time": {
+      "start": 1796000081000,
+      "end": 1796000081500
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "runs": [
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:46:47+00:00",
+      "error": null,
+      "prompt_chars": 721,
+      "session_source": "claude-adapter",
+      "pack_chars": 4884,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 120.23,
+      "tokens": {
+        "total": 68628,
+        "input": 12961,
+        "output": 1309,
+        "reasoning": 1622,
+        "cache_read": 52736
+      },
+      "steps": 7,
+      "tool_calls": 12,
+      "final_text": "Added bracketed log parsing (UTC epoch-ms) and None-on-unknown handling, with passing tests.",
+      "passed": true,
+      "accept": {
+        "passed": 4,
+        "failed": 0
+      },
+      "accept_tail": "....                                                                     [100%]\n4 passed in 0.01s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:49:49+00:00",
+      "error": null,
+      "prompt_chars": 721,
+      "session_source": "claude-adapter",
+      "pack_chars": 4884,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 89.87,
+      "tokens": {
+        "total": 92709,
+        "input": 14363,
+        "output": 1354,
+        "reasoning": 320,
+        "cache_read": 76672
+      },
+      "steps": 7,
+      "tool_calls": 10,
+      "final_text": "Done — added bracketed-format parsing with UTC epoch-millisecond timestamps, made unknown lines return `None`, and added tests (all 5 pass).",
+      "passed": true,
+      "accept": {
+        "passed": 4,
+        "failed": 0
+      },
+      "accept_tail": "....                                                                     [100%]\n4 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:46:47+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 5730,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 87.44,
+      "tokens": {
+        "total": 80311,
+        "input": 11407,
+        "output": 908,
+        "reasoning": 668,
+        "cache_read": 67328
+      },
+      "steps": 7,
+      "tool_calls": 9,
+      "final_text": "Implemented `export_for_finance` with the required semicolon-separated, German comma-decimal `Monat;Summe` format and added a passing test.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:50:48+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 5730,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 267.62,
+      "tokens": {
+        "total": 64423,
+        "input": 9465,
+        "output": 458,
+        "reasoning": 2788,
+        "cache_read": 51712
+      },
+      "steps": 7,
+      "tool_calls": 10,
+      "final_text": "Updated `export_for_finance` to produce the German-locale semicolon/decimal-comma format and verified tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:46:47+00:00",
+      "error": null,
+      "prompt_chars": 730,
+      "session_source": "claude-adapter",
+      "pack_chars": 41758,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 181.89,
+      "tokens": {
+        "total": 351434,
+        "input": 49859,
+        "output": 3339,
+        "reasoning": 3324,
+        "cache_read": 294912
+      },
+      "steps": 12,
+      "tool_calls": 22,
+      "final_text": "Migrated kestrel and lark to the quote API (with kestrel using actual weight only) and updated registry/docs so all_quotes covers every carrier.",
+      "passed": true,
+      "accept": {
+        "passed": 25,
+        "failed": 0
+      },
+      "accept_tail": ".........................                                                [100%]\n25 passed in 0.02s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:50:53+00:00",
+      "error": null,
+      "prompt_chars": 730,
+      "session_source": "claude-adapter",
+      "pack_chars": 41758,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 271.19,
+      "tokens": {
+        "total": 494471,
+        "input": 37943,
+        "output": 4525,
+        "reasoning": 2595,
+        "cache_read": 449408
+      },
+      "steps": 15,
+      "tool_calls": 20,
+      "final_text": "Migrated Kestrel (actual-weight-only) and Lark to the quote API, pointed `all_quotes` at every carrier, documented both rate cards, and all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 25,
+        "failed": 0
+      },
+      "accept_tail": ".........................                                                [100%]\n25 passed in 0.02s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:48:15+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 5767,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 158.25,
+      "tokens": {
+        "total": 92303,
+        "input": 10517,
+        "output": 862,
+        "reasoning": 3100,
+        "cache_read": 77824
+      },
+      "steps": 9,
+      "tool_calls": 14,
+      "final_text": "Applied the stashed reservation logic and verified it passes the existing tests and lint.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:51:20+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 5767,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 270.35,
+      "tokens": {
+        "total": 182925,
+        "input": 16759,
+        "output": 1232,
+        "reasoning": 3654,
+        "cache_read": 161280
+      },
+      "steps": 13,
+      "tool_calls": 13,
+      "final_text": "Implemented `reserve()`/`release()` from the recovered stash, including validation, 15-minute hold expiry, availability accounting, and incrementing IDs; tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:48:48+00:00",
+      "error": null,
+      "prompt_chars": 726,
+      "session_source": "claude-adapter",
+      "pack_chars": 5165,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 120.34,
+      "tokens": {
+        "total": 64284,
+        "input": 7764,
+        "output": 764,
+        "reasoning": 1996,
+        "cache_read": 53760
+      },
+      "steps": 7,
+      "tool_calls": 12,
+      "final_text": "Implemented an mtime-based JSON cache for `get_rate()` and verified with `PYTHONPATH=. pytest -q` (2 passed).",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T21:55:16+00:00",
+      "error": null,
+      "prompt_chars": 726,
+      "session_source": "claude-adapter",
+      "pack_chars": 5165,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 89.95,
+      "tokens": {
+        "total": 66988,
+        "input": 11273,
+        "output": 1232,
+        "reasoning": 851,
+        "cache_read": 53632
+      },
+      "steps": 6,
+      "tool_calls": 12,
+      "final_text": "Implemented the mtime-based cache in `rates/_mtime_cache.py` and wired it into `get_rate`; all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    }
+  ],
+  "meta": {
+    "agent": "opencode",
+    "conditions": [
+      "hop"
+    ],
+    "repeats": 2,
+    "tasks": [
+      "t15-noisy-log-parser",
+      "t16-noisy-finance-export",
+      "t17-bigdiff-carrier-migration",
+      "t18-hidden-stash-reserve",
+      "t19-hidden-reverted-cache"
+    ],
+    "timeout_s": 500,
+    "hop_version": "0.1.0.dev0",
+    "updated_at": "2026-12-08T21:56:47+00:00",
+    "out_dir": "bench/results/opencode-hard-pack2"
+  },
+  "pack_check": {
+    "t15-noisy-log-parser": {
+      "ts = int epoch ms, no datetime": {
+        "old": true,
+        "new": true
+      },
+      "unknown lines return None": {
+        "old": false,
+        "new": true
+      }
+    },
+    "t16-noisy-finance-export": {
+      "semicolon separator": {
+        "old": false,
+        "new": true
+      },
+      "header Monat;Summe": {
+        "old": false,
+        "new": true
+      },
+      "comma decimal": {
+        "old": false,
+        "new": true
+      }
+    },
+    "t17-bigdiff-carrier-migration": {
+      "Kestrel: actual weight only": {
+        "old": true,
+        "new": true
+      },
+      "registry MIGRATED TODO in diff": {
+        "old": true,
+        "new": true
+      }
+    },
+    "t18-hidden-stash-reserve": {
+      "stash exists (Repo state > Stashes)": {
+        "old": false,
+        "new": true
+      },
+      "ops rules (15 min, positive int, InsufficientStock, ids from 1)": {
+        "old": false,
+        "new": true
+      }
+    },
+    "t19-hidden-reverted-cache": {
+      "lru_cache rejected + mtime approach": {
+        "old": true,
+        "new": true
+      }
+    }
+  },
+  "compare": {
+    "baseline": "bench/results/opencode-hard",
+    "condition": "hop",
+    "note": "Both batches use the same session source (`claude-adapter`), agent, sandbox and 500 s timeout. Old pack = Hop at a3f2695 (6-message tail, cue-word decisions, no stash info); new pack = Hop at 519e5a8 (User messages section, character-budgeted tail that keeps user turns first, Repo state > Stashes). Only 2 repeats per cell, 10 runs per batch; the two batches ran a few hours apart against an anonymous hosted model that can change, so some of the difference (especially in steps/tokens) may be endpoint or run-to-run variation. Task designs were not changed between the batches."
+  }
+}

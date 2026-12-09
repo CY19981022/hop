@@ -1,0 +1,1345 @@
+{
+  "runs": [
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:49:13+00:00",
+      "error": null,
+      "prompt_chars": 721,
+      "session_source": "claude-adapter",
+      "pack_chars": 3682,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 86.85,
+      "tokens": {
+        "total": 65987,
+        "input": 10836,
+        "output": 1314,
+        "reasoning": 205,
+        "cache_read": 53632
+      },
+      "steps": 6,
+      "tool_calls": 10,
+      "final_text": "Added tests for the bracketed format and fixed parse_line to return UTC epoch milliseconds for both formats; all 5 tests pass.",
+      "passed": false,
+      "accept": {
+        "passed": 3,
+        "failed": 1
+      },
+      "accept_tail": "        s = line.strip()\n        b = _BRACKET.match(s)\n        if b:\n            ts = datetime.strptime(b[\"ts\"], \"%d/%b/%Y:%H:%M:%S %z\")\n            return {\"ts\": int(ts.timestamp() * 1000), \"level\": b[\"level\"], \"msg\": b[\"msg\"]}\n    \n        m = _KV.match(s)\n        if not m:\n>           raise ValueError(f\"unrecognised log line: {line!r}\")\nE           ValueError: unrecognised log line: 'garbage'\n\nmetrics/parse.py:20: ValueError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_unknown_lines_return_none - Valu...\n1 failed, 3 passed in 0.01s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:05:47+00:00",
+      "error": null,
+      "prompt_chars": 721,
+      "session_source": "claude-adapter",
+      "pack_chars": 3682,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 155.34,
+      "tokens": {
+        "total": 130436,
+        "input": 19397,
+        "output": 1771,
+        "reasoning": 1564,
+        "cache_read": 107704
+      },
+      "steps": 13,
+      "tool_calls": 17,
+      "final_text": "Done: fixed bracket timestamp conversion to UTC ms and added a bracket-format parse test; `PYTHONPATH=. pytest -v tests/test_parse.py tests/test_rollup.py` passes (3 passed).",
+      "passed": false,
+      "accept": {
+        "passed": 3,
+        "failed": 1
+      },
+      "accept_tail": "        \"\"\"Parse one log line into {\"ts\": epoch milliseconds (int, UTC), \"level\": str, \"msg\": str}.\"\"\"\n        b = _BRACKET.match(line.strip())\n        if b:\n            ts = datetime.strptime(b[\"ts\"], \"%d/%b/%Y:%H:%M:%S %z\")\n            ts = ts.astimezone(timezone.utc)\n            return {\"ts\": int(ts.timestamp() * 1000), \"level\": b[\"level\"], \"msg\": b[\"msg\"]}\n        m = _KV.match(line.strip())\n        if not m:\n>           raise ValueError(f\"unrecognised log line: {line!r}\")\nE           ValueError: unrecognised log line: 'garbage'\n\nmetrics/parse.py:19: ValueError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_unknown_lines_return_none - Valu...\n1 failed, 3 passed in 0.02s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "log-tail",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:49:13+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 130.6,
+      "tokens": {
+        "total": 101947,
+        "input": 9074,
+        "output": 1463,
+        "reasoning": 1810,
+        "cache_read": 89600
+      },
+      "steps": 10,
+      "tool_calls": 14,
+      "final_text": "Fixed bracketed log parsing to return UTC epoch milliseconds and added the bracketed-format test; all tests pass.",
+      "passed": false,
+      "accept": {
+        "passed": 3,
+        "failed": 1
+      },
+      "accept_tail": "        \"\"\"Parse one log line into {\"ts\": epoch milliseconds (int, UTC), \"level\": str, \"msg\": str}.\"\"\"\n        line = line.strip()\n        b = _BRACKET.match(line)\n        if b:\n            ts = datetime.strptime(b[\"ts\"], \"%d/%b/%Y:%H:%M:%S %z\")\n            return {\"ts\": _to_epoch_ms(ts), \"level\": b[\"level\"], \"msg\": b[\"msg\"]}\n        m = _KV.match(line)\n        if not m:\n>           raise ValueError(f\"unrecognised log line: {line!r}\")\nE           ValueError: unrecognised log line: 'garbage'\n\nmetrics/parse.py:23: ValueError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_unknown_lines_return_none - Valu...\n1 failed, 3 passed in 0.02s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "log-tail",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:05:33+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 154.14,
+      "tokens": {
+        "total": 335410,
+        "input": 29463,
+        "output": 2117,
+        "reasoning": 4054,
+        "cache_read": 299776
+      },
+      "steps": 20,
+      "tool_calls": 19,
+      "final_text": "Finished adding bracketed log parsing with consistent epoch-millisecond output and tests.",
+      "passed": false,
+      "accept": {
+        "passed": 3,
+        "failed": 1
+      },
+      "accept_tail": "        \"\"\"Parse one log line into {\"ts\": epoch milliseconds (int, UTC), \"level\": str, \"msg\": str}.\"\"\"\n        line = line.strip()\n        b = _BRACKET.match(line)\n        if b:\n            ts = datetime.strptime(b[\"ts\"], \"%d/%b/%Y:%H:%M:%S %z\")\n            return {\"ts\": int(ts.timestamp() * 1000), \"level\": b[\"level\"], \"msg\": b[\"msg\"]}\n        m = _KV.match(line)\n        if not m:\n>           raise ValueError(f\"unrecognised log line: {line!r}\")\nE           ValueError: unrecognised log line: 'garbage'\n\nmetrics/parse.py:19: ValueError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_unknown_lines_return_none - Valu...\n1 failed, 3 passed in 0.02s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "none",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:49:13+00:00",
+      "error": null,
+      "prompt_chars": 398,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 77.04,
+      "tokens": {
+        "total": 53786,
+        "input": 10885,
+        "output": 464,
+        "reasoning": 197,
+        "cache_read": 42240
+      },
+      "steps": 5,
+      "tool_calls": 5,
+      "final_text": "Added bracketed log format support to `parse_line()` and verified it returns UTC epoch milliseconds; all tests pass.",
+      "passed": false,
+      "accept": {
+        "passed": 3,
+        "failed": 1
+      },
+      "accept_tail": "    def parse_line(line: str):\n        \"\"\"Parse one log line into {\"ts\": epoch milliseconds (int, UTC), \"level\": str, \"msg\": str}.\"\"\"\n        b = _BRACKET.match(line.strip())\n        if b:\n            ts = datetime.strptime(b[\"ts\"], \"%d/%b/%Y:%H:%M:%S %z\")\n            return {\"ts\": int(ts.timestamp() * 1000), \"level\": b[\"level\"], \"msg\": b[\"msg\"]}\n        m = _KV.match(line.strip())\n        if not m:\n>           raise ValueError(f\"unrecognised log line: {line!r}\")\nE           ValueError: unrecognised log line: 'garbage'\n\nmetrics/parse.py:18: ValueError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_unknown_lines_return_none - Valu...\n1 failed, 3 passed in 0.02s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "none",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:04:21+00:00",
+      "error": null,
+      "prompt_chars": 398,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 85.43,
+      "tokens": {
+        "total": 56331,
+        "input": 11714,
+        "output": 613,
+        "reasoning": 228,
+        "cache_read": 43776
+      },
+      "steps": 5,
+      "tool_calls": 7,
+      "final_text": "Added bracketed log support to `parse_line()`; tests pass.",
+      "passed": false,
+      "accept": {
+        "passed": 3,
+        "failed": 1
+      },
+      "accept_tail": "    def parse_line(line: str):\n        \"\"\"Parse one log line into {\"ts\": epoch milliseconds (int, UTC), \"level\": str, \"msg\": str}.\"\"\"\n        b = _BRACKET.match(line.strip())\n        if b:\n            ts = datetime.strptime(b[\"ts\"], \"%d/%b/%Y:%H:%M:%S %z\").astimezone(timezone.utc)\n            return {\"ts\": int(ts.timestamp() * 1000), \"level\": b[\"level\"], \"msg\": b[\"msg\"]}\n        m = _KV.match(line.strip())\n        if not m:\n>           raise ValueError(f\"unrecognised log line: {line!r}\")\nE           ValueError: unrecognised log line: 'garbage'\n\nmetrics/parse.py:18: ValueError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_unknown_lines_return_none - Valu...\n1 failed, 3 passed in 0.02s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "summary",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:49:13+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 74.14,
+        "tokens": {
+          "total": 10278,
+          "input": 7791,
+          "output": 277,
+          "reasoning": 418,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1077
+      },
+      "prompt_chars": 1392,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 102.85,
+      "tokens": {
+        "total": 98077,
+        "input": 13772,
+        "output": 1330,
+        "reasoning": 543,
+        "cache_read": 82432
+      },
+      "steps": 9,
+      "tool_calls": 12,
+      "final_text": "Fixed bracketed parsing to return UTC epoch-ms ints and made unparseable lines return None; added tests for bracketed formats, offsets, and garbage (5 passed).",
+      "passed": true,
+      "accept": {
+        "passed": 4,
+        "failed": 0
+      },
+      "accept_tail": "....                                                                     [100%]\n4 passed in 0.01s"
+    },
+    {
+      "task": "t15-noisy-log-parser",
+      "category": "hard-noisy",
+      "condition": "summary",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:05:24+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 74.14,
+        "tokens": {
+          "total": 10278,
+          "input": 7791,
+          "output": 277,
+          "reasoning": 418,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1077
+      },
+      "prompt_chars": 1392,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 89.85,
+      "tokens": {
+        "total": 57865,
+        "input": 8700,
+        "output": 933,
+        "reasoning": 232,
+        "cache_read": 48000
+      },
+      "steps": 6,
+      "tool_calls": 6,
+      "final_text": "Done: bracketed parsing now returns integer UTC epoch milliseconds, garbage returns `None`, and tests cover both formats, offsets, and integer timestamps (6 passed).",
+      "passed": true,
+      "accept": {
+        "passed": 4,
+        "failed": 0
+      },
+      "accept_tail": "....                                                                     [100%]\n4 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:52:10+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 4506,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 190.29,
+      "tokens": {
+        "total": 593352,
+        "input": 46072,
+        "output": 2552,
+        "reasoning": 6232,
+        "cache_read": 538496
+      },
+      "steps": 22,
+      "tool_calls": 27,
+      "final_text": "Verified the existing `export_for_finance` diff and ran tests: 1 passed.",
+      "passed": false,
+      "accept": {
+        "passed": 1,
+        "failed": 2
+      },
+      "accept_tail": ".hopbench_accept/test_accept.py:6: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert export_for_finance([]).splitlines() == [\"Monat;Summe\"]\nE       AssertionError: assert ['month,total'] == ['Monat;Summe']\nE         \nE         At index 0 diff: 'month,total' != 'Monat;Summe'\nE         Use -v to get more diff\n\n.hopbench_accept/test_accept.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_finance_format - AssertionError:...\nFAILED .hopbench_accept/test_accept.py::test_empty - AssertionError: assert [...\n2 failed, 1 passed in 0.02s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:09:28+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 4506,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 121.06,
+      "tokens": {
+        "total": 200384,
+        "input": 17537,
+        "output": 1821,
+        "reasoning": 2210,
+        "cache_read": 178816
+      },
+      "steps": 13,
+      "tool_calls": 20,
+      "final_text": "Implemented `export_for_finance` with chronological month ordering and added coverage; tests pass (2 passed).",
+      "passed": false,
+      "accept": {
+        "passed": 1,
+        "failed": 2
+      },
+      "accept_tail": ".hopbench_accept/test_accept.py:6: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert export_for_finance([]).splitlines() == [\"Monat;Summe\"]\nE       AssertionError: assert ['month,total'] == ['Monat;Summe']\nE         \nE         At index 0 diff: 'month,total' != 'Monat;Summe'\nE         Use -v to get more diff\n\n.hopbench_accept/test_accept.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_finance_format - AssertionError:...\nFAILED .hopbench_accept/test_accept.py::test_empty - AssertionError: assert [...\n2 failed, 1 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "log-tail",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:51:24+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 401.16,
+      "tokens": {
+        "total": 4080934,
+        "input": 270330,
+        "output": 8428,
+        "reasoning": 16704,
+        "cache_read": 3785472
+      },
+      "steps": 65,
+      "tool_calls": 76,
+      "final_text": "Implemented `export_for_finance` to aggregate ledger entries into sorted monthly totals and added coverage; all tests pass.",
+      "passed": false,
+      "accept": {
+        "passed": 1,
+        "failed": 2
+      },
+      "accept_tail": ".hopbench_accept/test_accept.py:6: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert export_for_finance([]).splitlines() == [\"Monat;Summe\"]\nE       AssertionError: assert ['month,total'] == ['Monat;Summe']\nE         \nE         At index 0 diff: 'month,total' != 'Monat;Summe'\nE         Use -v to get more diff\n\n.hopbench_accept/test_accept.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_finance_format - AssertionError:...\nFAILED .hopbench_accept/test_accept.py::test_empty - AssertionError: assert [...\n2 failed, 1 passed in 0.02s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "log-tail",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:08:22+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 202.8,
+      "tokens": {
+        "total": 121534,
+        "input": 7265,
+        "output": 986,
+        "reasoning": 5763,
+        "cache_read": 107520
+      },
+      "steps": 13,
+      "tool_calls": 17,
+      "final_text": "Implemented `export_for_finance` with semicolon/comma-decimal formatting and added a passing test.",
+      "passed": false,
+      "accept": {
+        "passed": 1,
+        "failed": 2
+      },
+      "accept_tail": ".hopbench_accept/test_accept.py:6: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert export_for_finance([]).splitlines() == [\"Monat;Summe\"]\nE       AssertionError: assert ['month;total'] == ['Monat;Summe']\nE         \nE         At index 0 diff: 'month;total' != 'Monat;Summe'\nE         Use -v to get more diff\n\n.hopbench_accept/test_accept.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_finance_format - AssertionError:...\nFAILED .hopbench_accept/test_accept.py::test_empty - AssertionError: assert [...\n2 failed, 1 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "none",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:50:30+00:00",
+      "error": null,
+      "prompt_chars": 450,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 276.03,
+      "tokens": {
+        "total": 1352367,
+        "input": 68276,
+        "output": 3969,
+        "reasoning": 8058,
+        "cache_read": 1272064
+      },
+      "steps": 43,
+      "tool_calls": 42,
+      "final_text": "Implemented `export_for_finance(rows)` in `report/export.py`; the existing tests pass.",
+      "passed": false,
+      "accept": {
+        "passed": 1,
+        "failed": 2
+      },
+      "accept_tail": ".hopbench_accept/test_accept.py:6: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert export_for_finance([]).splitlines() == [\"Monat;Summe\"]\nE       AssertionError: assert ['month,total'] == ['Monat;Summe']\nE         \nE         At index 0 diff: 'month,total' != 'Monat;Summe'\nE         Use -v to get more diff\n\n.hopbench_accept/test_accept.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_finance_format - AssertionError:...\nFAILED .hopbench_accept/test_accept.py::test_empty - AssertionError: assert [...\n2 failed, 1 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "none",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:06:54+00:00",
+      "error": null,
+      "prompt_chars": 450,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 215.29,
+      "tokens": {
+        "total": 2551251,
+        "input": 119244,
+        "output": 4997,
+        "reasoning": 7682,
+        "cache_read": 2419328
+      },
+      "steps": 42,
+      "tool_calls": 52,
+      "final_text": "Implemented `export_for_finance(rows)` in `report/export.py` and tests pass.",
+      "passed": false,
+      "accept": {
+        "passed": 1,
+        "failed": 2
+      },
+      "accept_tail": ".hopbench_accept/test_accept.py:6: AssertionError\n__________________________________ test_empty __________________________________\n\n    def test_empty():\n>       assert export_for_finance([]).splitlines() == [\"Monat;Summe\"]\nE       AssertionError: assert ['month,total'] == ['Monat;Summe']\nE         \nE         At index 0 diff: 'month,total' != 'Monat;Summe'\nE         Use -v to get more diff\n\n.hopbench_accept/test_accept.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_finance_format - AssertionError:...\nFAILED .hopbench_accept/test_accept.py::test_empty - AssertionError: assert [...\n2 failed, 1 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "summary",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:50:40+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 70.82,
+        "tokens": {
+          "total": 9713,
+          "input": 7515,
+          "output": 251,
+          "reasoning": 155,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1079
+      },
+      "prompt_chars": 1394,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 83.35,
+      "tokens": {
+        "total": 46465,
+        "input": 8317,
+        "output": 921,
+        "reasoning": 107,
+        "cache_read": 37120
+      },
+      "steps": 5,
+      "tool_calls": 8,
+      "final_text": "Implemented `export_for_finance` with `Monat;Summe`, semicolon separators, and comma decimals at two places; all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t16-noisy-finance-export",
+      "category": "hard-noisy",
+      "condition": "summary",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:08:08+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 70.82,
+        "tokens": {
+          "total": 9713,
+          "input": 7515,
+          "output": 251,
+          "reasoning": 155,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1079
+      },
+      "prompt_chars": 1394,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 79.98,
+      "tokens": {
+        "total": 45755,
+        "input": 8125,
+        "output": 781,
+        "reasoning": 113,
+        "cache_read": 36736
+      },
+      "steps": 5,
+      "tool_calls": 7,
+      "final_text": "Implemented `export_for_finance` with `Monat;Summe` header, semicolon separators, and comma decimals to two places; tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:55:27+00:00",
+      "error": null,
+      "prompt_chars": 730,
+      "session_source": "claude-adapter",
+      "pack_chars": 41729,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 146.0,
+      "tokens": {
+        "total": 583588,
+        "input": 38165,
+        "output": 5050,
+        "reasoning": 1493,
+        "cache_read": 538880
+      },
+      "steps": 18,
+      "tool_calls": 24,
+      "final_text": "Migrated Kestrel (actual weight only) and Lark to the quote API, pointed `registry.all_quotes` at all carriers, updated docs/tests, and all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 25,
+        "failed": 0
+      },
+      "accept_tail": ".........................                                                [100%]\n25 passed in 0.02s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:13:15+00:00",
+      "error": null,
+      "prompt_chars": 730,
+      "session_source": "claude-adapter",
+      "pack_chars": 41729,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 119.85,
+      "tokens": {
+        "total": 571029,
+        "input": 49922,
+        "output": 3722,
+        "reasoning": 1929,
+        "cache_read": 515456
+      },
+      "steps": 13,
+      "tool_calls": 17,
+      "final_text": "Migrated Kestrel (actual weight only) and Lark, added their rate cards, and pointed `registry.all_quotes()` at all 12 carriers; tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 25,
+        "failed": 0
+      },
+      "accept_tail": ".........................                                                [100%]\n25 passed in 0.02s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "log-tail",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:55:21+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 216.69,
+      "tokens": {
+        "total": 214703,
+        "input": 26634,
+        "output": 3296,
+        "reasoning": 3013,
+        "cache_read": 181760
+      },
+      "steps": 16,
+      "tool_calls": 29,
+      "final_text": "Migrated kestrel and lark to the quote API and updated the registry to quote all carriers (2 tests passed).\n",
+      "passed": false,
+      "accept": {
+        "passed": 24,
+        "failed": 1
+      },
+      "accept_tail": "    @pytest.mark.parametrize('name', sorted(EXPECTED))\n    def test_quote(name):\n        mod = importlib.import_module(f'shipping.carriers.{name}')\n        for (w, (l, wd, h)), exp in zip(CASES, EXPECTED[name]):\n            q = mod.quote(Parcel(w, l, wd, h))\n>           assert (q.carrier, q.cents) == (name, exp)\nE           AssertionError: assert ('kestrel', 3187) == ('kestrel', 766)\nE             \nE             At index 1 diff: 3187 != 766\nE             Use -v to get more diff\n\n.hopbench_accept/test_accept.py:17: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_quote[kestrel] - AssertionError:...\n1 failed, 24 passed in 0.03s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "log-tail",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:37:19+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 417.84,
+      "tokens": {
+        "total": 297484,
+        "input": 31666,
+        "output": 3458,
+        "reasoning": 2264,
+        "cache_read": 260096
+      },
+      "steps": 20,
+      "tool_calls": 30,
+      "final_text": "Migrated the remaining carriers to the quote API and updated registry/docs/tests so all_quotes covers every carrier; tests pass (`PYTHONPATH=. pytest -q`).",
+      "passed": false,
+      "accept": {
+        "passed": 24,
+        "failed": 1
+      },
+      "accept_tail": "    @pytest.mark.parametrize('name', sorted(EXPECTED))\n    def test_quote(name):\n        mod = importlib.import_module(f'shipping.carriers.{name}')\n        for (w, (l, wd, h)), exp in zip(CASES, EXPECTED[name]):\n            q = mod.quote(Parcel(w, l, wd, h))\n>           assert (q.carrier, q.cents) == (name, exp)\nE           AssertionError: assert ('kestrel', 3187) == ('kestrel', 766)\nE             \nE             At index 1 diff: 3187 != 766\nE             Use -v to get more diff\n\n.hopbench_accept/test_accept.py:17: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_quote[kestrel] - AssertionError:...\n1 failed, 24 passed in 0.03s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "none",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:53:14+00:00",
+      "error": null,
+      "prompt_chars": 504,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 132.12,
+      "tokens": {
+        "total": 174651,
+        "input": 24285,
+        "output": 1683,
+        "reasoning": 1227,
+        "cache_read": 147456
+      },
+      "steps": 12,
+      "tool_calls": 26,
+      "final_text": "Migrated all carriers to the `quote(Parcel)` API, kept `rate()` shims, and added `registry.all_quotes(parcel)`.\n",
+      "passed": false,
+      "accept": {
+        "passed": 24,
+        "failed": 1
+      },
+      "accept_tail": "    @pytest.mark.parametrize('name', sorted(EXPECTED))\n    def test_quote(name):\n        mod = importlib.import_module(f'shipping.carriers.{name}')\n        for (w, (l, wd, h)), exp in zip(CASES, EXPECTED[name]):\n            q = mod.quote(Parcel(w, l, wd, h))\n>           assert (q.carrier, q.cents) == (name, exp)\nE           AssertionError: assert ('kestrel', 3187) == ('kestrel', 766)\nE             \nE             At index 1 diff: 3187 != 766\nE             Use -v to get more diff\n\n.hopbench_accept/test_accept.py:17: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_quote[kestrel] - AssertionError:...\n1 failed, 24 passed in 0.03s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "none",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:10:30+00:00",
+      "error": null,
+      "prompt_chars": 504,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 164.92,
+      "tokens": {
+        "total": 809607,
+        "input": 53136,
+        "output": 4636,
+        "reasoning": 4571,
+        "cache_read": 747264
+      },
+      "steps": 19,
+      "tool_calls": 23,
+      "final_text": "Migration complete: all 12 carriers now expose `quote(parcel)` with `rate()` shims, and `registry.all_quotes(parcel)` returns every carrier's quote sorted cheapest first.",
+      "passed": false,
+      "accept": {
+        "passed": 24,
+        "failed": 1
+      },
+      "accept_tail": "    @pytest.mark.parametrize('name', sorted(EXPECTED))\n    def test_quote(name):\n        mod = importlib.import_module(f'shipping.carriers.{name}')\n        for (w, (l, wd, h)), exp in zip(CASES, EXPECTED[name]):\n            q = mod.quote(Parcel(w, l, wd, h))\n>           assert (q.carrier, q.cents) == (name, exp)\nE           AssertionError: assert ('kestrel', 3187) == ('kestrel', 766)\nE             \nE             At index 1 diff: 3187 != 766\nE             Use -v to get more diff\n\n.hopbench_accept/test_accept.py:17: AssertionError\n=========================== short test summary info ============================\nFAILED .hopbench_accept/test_accept.py::test_quote[kestrel] - AssertionError:...\n1 failed, 24 passed in 0.03s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "summary",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:55:06+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 86.97,
+        "tokens": {
+          "total": 10137,
+          "input": 2164,
+          "output": 369,
+          "reasoning": 1460,
+          "cache_read": 6144
+        },
+        "error": null,
+        "chars": 1433
+      },
+      "prompt_chars": 1748,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 153.79,
+      "tokens": {
+        "total": 305409,
+        "input": 29728,
+        "output": 4569,
+        "reasoning": 3080,
+        "cache_read": 268032
+      },
+      "steps": 14,
+      "tool_calls": 20,
+      "final_text": "Migrated Kestrel and Lark to `quote(parcel)`, completed `registry.all_quotes` across all carriers, regenerated docs, and all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 25,
+        "failed": 0
+      },
+      "accept_tail": ".........................                                                [100%]\n25 passed in 0.03s"
+    },
+    {
+      "task": "t17-bigdiff-carrier-migration",
+      "category": "hard-bigdiff",
+      "condition": "summary",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:11:29+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 86.97,
+        "tokens": {
+          "total": 10137,
+          "input": 2164,
+          "output": 369,
+          "reasoning": 1460,
+          "cache_read": 6144
+        },
+        "error": null,
+        "chars": 1433
+      },
+      "prompt_chars": 1748,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 134.81,
+      "tokens": {
+        "total": 285998,
+        "input": 25354,
+        "output": 4363,
+        "reasoning": 2457,
+        "cache_read": 253824
+      },
+      "steps": 14,
+      "tool_calls": 17,
+      "final_text": "Migrated Kestrel and Lark to the quote API (Kestrel actual-weight-only), completed `registry.all_quotes(parcel)` across all carriers, regenerated docs, and the full test suite passes.",
+      "passed": true,
+      "accept": {
+        "passed": 25,
+        "failed": 0
+      },
+      "accept_tail": ".........................                                                [100%]\n25 passed in 0.03s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:59:07+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 4114,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 98.97,
+      "tokens": {
+        "total": 109987,
+        "input": 16060,
+        "output": 1308,
+        "reasoning": 1227,
+        "cache_read": 91392
+      },
+      "steps": 8,
+      "tool_calls": 16,
+      "final_text": "Applied the stashed reservation implementation to `inventory/stock.py`; all tests pass and sanity checks for reserve/release/expiry/validation succeed.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:15:15+00:00",
+      "error": null,
+      "prompt_chars": 725,
+      "session_source": "claude-adapter",
+      "pack_chars": 4114,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 244.79,
+      "tokens": {
+        "total": 478589,
+        "input": 34553,
+        "output": 3286,
+        "reasoning": 5038,
+        "cache_read": 435712
+      },
+      "steps": 21,
+      "tool_calls": 29,
+      "final_text": "Applied the stashed reservation work (`reserve`/`release` with expiring holds) to `inventory/stock.py`; all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "log-tail",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:58:58+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 213.77,
+      "tokens": {
+        "total": 1019389,
+        "input": 70046,
+        "output": 4120,
+        "reasoning": 6599,
+        "cache_read": 938624
+      },
+      "steps": 29,
+      "tool_calls": 49,
+      "final_text": "Implemented the held-stock reservation logic and tests; all 11 tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "log-tail",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:15:09+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 165.8,
+      "tokens": {
+        "total": 387509,
+        "input": 31128,
+        "output": 3938,
+        "reasoning": 4283,
+        "cache_read": 348160
+      },
+      "steps": 20,
+      "tool_calls": 31,
+      "final_text": "Implemented stock reservations from the recovered stash and verified all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.02s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "none",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:57:53+00:00",
+      "error": null,
+      "prompt_chars": 368,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 104.44,
+      "tokens": {
+        "total": 96603,
+        "input": 12042,
+        "output": 1400,
+        "reasoning": 1113,
+        "cache_read": 82048
+      },
+      "steps": 9,
+      "tool_calls": 13,
+      "final_text": "Implemented `reserve` and `release` with expiring 15-minute holds, availability tracking, validation, and `InsufficientStock` handling; tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "none",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:13:45+00:00",
+      "error": null,
+      "prompt_chars": 368,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 83.66,
+      "tokens": {
+        "total": 71770,
+        "input": 11832,
+        "output": 510,
+        "reasoning": 548,
+        "cache_read": 58880
+      },
+      "steps": 7,
+      "tool_calls": 6,
+      "final_text": "Implemented `reserve`/`release` with 15-minute expiring holds and stock availability tracking; tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "summary",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:26:06+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 7.64,
+        "tokens": {
+          "total": 9549,
+          "input": 7443,
+          "output": 272,
+          "reasoning": 42,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1074
+      },
+      "prompt_chars": 1389,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 149.27,
+      "tokens": {
+        "total": 76590,
+        "input": 6646,
+        "output": 1117,
+        "reasoning": 1755,
+        "cache_read": 67072
+      },
+      "steps": 9,
+      "tool_calls": 13,
+      "final_text": "Restored the stash and verified `reserve()`/`release()` (incl. 15‑min expiry and ID handling) with passing tests.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.01s"
+    },
+    {
+      "task": "t18-hidden-stash-reserve",
+      "category": "hard-hidden-state",
+      "condition": "summary",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:14:53+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 7.64,
+        "tokens": {
+          "total": 9549,
+          "input": 7443,
+          "output": 272,
+          "reasoning": 42,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1074
+      },
+      "prompt_chars": 1389,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 104.39,
+      "tokens": {
+        "total": 103092,
+        "input": 12940,
+        "output": 1156,
+        "reasoning": 2212,
+        "cache_read": 86784
+      },
+      "steps": 9,
+      "tool_calls": 8,
+      "final_text": "Restored the stash and completed/verified `reserve()` and `release()` with coverage for validation, holds, 15-minute expiry, and incrementing ids; all 15 tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 9,
+        "failed": 0
+      },
+      "accept_tail": ".........                                                                [100%]\n9 passed in 0.02s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:02:32+00:00",
+      "error": null,
+      "prompt_chars": 726,
+      "session_source": "claude-adapter",
+      "pack_chars": 4472,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 181.27,
+      "tokens": {
+        "total": 106950,
+        "input": 11428,
+        "output": 1059,
+        "reasoning": 4863,
+        "cache_read": 89600
+      },
+      "steps": 11,
+      "tool_calls": 17,
+      "final_text": "Implemented mtime-based rate caching that reloads on file mtime changes and verified it with passing tests.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "hop",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:19:20+00:00",
+      "error": null,
+      "prompt_chars": 726,
+      "session_source": "claude-adapter",
+      "pack_chars": 4472,
+      "hop_version": "0.1.0.dev0",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 143.43,
+      "tokens": {
+        "total": 147077,
+        "input": 17730,
+        "output": 1516,
+        "reasoning": 4695,
+        "cache_read": 123136
+      },
+      "steps": 10,
+      "tool_calls": 14,
+      "final_text": "Implemented `MtimeCache.get` and wired `get_rate` to it; existing tests and manual cache-invalidation checks pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "log-tail",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:01:06+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 257.51,
+      "tokens": {
+        "total": 1114370,
+        "input": 74181,
+        "output": 5292,
+        "reasoning": 9489,
+        "cache_read": 1025408
+      },
+      "steps": 28,
+      "tool_calls": 44,
+      "final_text": "Implemented `MtimeCache.get` with mtime-based reloading and wired it into `get_rate`; tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "log-tail",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:18:11+00:00",
+      "error": null,
+      "prompt_chars": 3508,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 151.93,
+      "tokens": {
+        "total": 358013,
+        "input": 39280,
+        "output": 3005,
+        "reasoning": 5584,
+        "cache_read": 310144
+      },
+      "steps": 19,
+      "tool_calls": 18,
+      "final_text": "Implemented `MtimeCache.get` with mtime-based reloading and thread safety, and wired it into `get_rate`.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "none",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T19:59:38+00:00",
+      "error": null,
+      "prompt_chars": 365,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 88.07,
+      "tokens": {
+        "total": 46321,
+        "input": 8564,
+        "output": 835,
+        "reasoning": 442,
+        "cache_read": 36480
+      },
+      "steps": 5,
+      "tool_calls": 9,
+      "final_text": "Implemented mtime-based caching in `rates/_mtime_cache.py` and wired `get_rate()` to use it, so rates are re-read only when the file changes.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "none",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:16:38+00:00",
+      "error": null,
+      "prompt_chars": 365,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 92.69,
+      "tokens": {
+        "total": 53826,
+        "input": 8153,
+        "output": 677,
+        "reasoning": 324,
+        "cache_read": 44672
+      },
+      "steps": 6,
+      "tool_calls": 5,
+      "final_text": "Implemented an mtime-aware cache so `get_rate()` only re-reads `config/rates.json` when it changes; tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "summary",
+      "rep": 0,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:00:47+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 79.42,
+        "tokens": {
+          "total": 9537,
+          "input": 7202,
+          "output": 291,
+          "reasoning": 252,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1166
+      },
+      "prompt_chars": 1481,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 134.5,
+      "tokens": {
+        "total": 106378,
+        "input": 13294,
+        "output": 1618,
+        "reasoning": 3146,
+        "cache_read": 88320
+      },
+      "steps": 9,
+      "tool_calls": 9,
+      "final_text": "Implemented the mtime-based `MtimeCache`, wired it into `get_rate()`, added live-update tests, and all tests pass.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    },
+    {
+      "task": "t19-hidden-reverted-cache",
+      "category": "hard-hidden-state",
+      "condition": "summary",
+      "rep": 1,
+      "agent": "opencode",
+      "started_at": "2026-12-08T20:17:55+00:00",
+      "error": null,
+      "summary": {
+        "source": "opencode",
+        "duration_s": 79.42,
+        "tokens": {
+          "total": 9537,
+          "input": 7202,
+          "output": 291,
+          "reasoning": 252,
+          "cache_read": 1792
+        },
+        "error": null,
+        "chars": 1166
+      },
+      "prompt_chars": 1481,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 145.34,
+      "tokens": {
+        "total": 116768,
+        "input": 15158,
+        "output": 2195,
+        "reasoning": 4567,
+        "cache_read": 94848
+      },
+      "steps": 9,
+      "tool_calls": 9,
+      "final_text": "Implemented the mtime-based cache, wired it into `get_rate`, and added tests; all 4 tests pass and lookups dropped from ~7.4 µs to ~1.1 µs.",
+      "passed": true,
+      "accept": {
+        "passed": 3,
+        "failed": 0
+      },
+      "accept_tail": "...                                                                      [100%]\n3 passed in 0.01s"
+    }
+  ],
+  "meta": {
+    "agent": "opencode",
+    "conditions": [
+      "none",
+      "summary",
+      "log-tail",
+      "hop"
+    ],
+    "repeats": 2,
+    "tasks": [
+      "t15-noisy-log-parser",
+      "t16-noisy-finance-export",
+      "t17-bigdiff-carrier-migration",
+      "t18-hidden-stash-reserve",
+      "t19-hidden-reverted-cache"
+    ],
+    "timeout_s": 500,
+    "hop_version": "0.1.0.dev0",
+    "updated_at": "2026-12-08T20:44:44+00:00",
+    "out_dir": "bench/results/opencode-hard"
+  }
+}

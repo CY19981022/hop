@@ -1,0 +1,16 @@
+{
+  "task": "t19-hidden-reverted-cache",
+  "source": "opencode",
+  "text": "Task: speed up `get_rate()` in `rates/service.py`, which reopens and parses `config/rates.json` on every call. Profiling showed ~41.7 µs/call. An `lru_cache` memoization reduced this to 0.121 µs but was rejected: ops edit `rates.json` live and require the new rate immediately, since a stale cache previously cost real money. That change was reverted with `git checkout -- rates/service.py`.\n\nWork began on an mtime-based cache in a new helper module `rates/_mtime_cache.py`, which should re-read the file only when its modification time changes. Implementation is incomplete: `MtimeCache.get` still needs writing and wiring into `get_rate`. The benchmark `bench_rates.py --runs 60` showed roughly 4 s per 100 k lookups (baseline); note its early readings and the original 0.121 µs figure were unreliable due to a stale interpreter/cache, so re-establish a clean baseline.\n\n`get_rate` is called from `billing/invoice.py` and `api/handlers.py`, always with a currency code. The full `pytest` suite (48 tests) passes on the reverted code.\n\nRemaining: finish `MtimeCache`, integrate it, benchmark, and add/verify tests covering that a changed mtime yields a fresh rate.",
+  "duration_s": 79.42,
+  "tokens": {
+    "total": 9537,
+    "input": 7202,
+    "output": 291,
+    "reasoning": 252,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

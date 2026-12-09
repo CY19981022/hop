@@ -1,0 +1,7 @@
+{
+  "id": "prt_00070000000bbbb",
+  "sessionID": "ses_5f3a1c0d8ffeQ1x2y3z4w5v6u7",
+  "messageID": "msg_00030000000aaaa",
+  "type": "text",
+  "text": "strptime can't parse offsets; switching to fromisoformat."
+}

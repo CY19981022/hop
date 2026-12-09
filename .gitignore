@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+htmlcov/
+# build artefacts
+dist/
+build/
+# Hop's own working dir (packs are generated per-repo)
+.hop/
+# local scratch
+.DS_Store
+.env
+*.log
+node_modules/
+# agent CLIs installed for e2e experiments
+.agent-clis/
+
+# asciinema writes this when demos are recorded with HOME pointed at fixtures
+**/.config/asciinema/

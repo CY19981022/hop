@@ -1,0 +1,12 @@
+{
+  "id": "t02-slug-limit",
+  "title": "Limit slug length",
+  "category": "session-critical",
+  "prompt": "Article URLs built with slugify() in textkit/slug.py get absurdly long. Add a length limit to slugify().",
+  "session_critical_facts": [
+    "default max_len=40 (parameter max_len)",
+    "cut on a word boundary, never mid-word",
+    "never a trailing dash",
+    "a single word longer than the limit is hard-cut"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "task": "t06-csv-report",
+  "source": "opencode",
+  "text": "The task is to implement `summarize(path)` in `sales/report.py`, reading a CSV of orders (`category,item,qty,price`) and reporting revenue per category. The initial version was completed: it accumulates `qty*price` per category using `csv.DictReader` and returns a plain dict. The existing single test passed under `pytest -q`, and sample data lives in `data/sample.csv`.\n\nNew requirements just arrived and are not yet implemented. The caller needs a stable shape: `{'rows': [(category, total), ...], 'skipped': n}`. Rows must be sorted by total descending, ties by category name ascending; totals rounded to 2 decimals. Real exports contain garbage, so rows with `qty <= 0` or unparsable `qty`/`price` must be skipped and counted in `skipped`, without raising.\n\nWork remaining: restructure the current dict-returning implementation into the new return shape, add `try/except` parsing with skip accounting, apply rounding and sorting. Then verify against the sample test and add tests covering garbage rows, zero/negative qty, skip counts, rounding, and sort/tie behavior. The stub was already edited, so start by reading `sales/report.py` to see its current state before changing it.",
+  "duration_s": 8.39,
+  "tokens": {
+    "total": 8642,
+    "input": 6467,
+    "output": 279,
+    "reasoning": 104,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

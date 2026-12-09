@@ -1,0 +1,30 @@
+{
+  "agent": "claude",
+  "title": "Finish the in-progress merge",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "A merge of branch feature/member-discount into main is in progress and stopped on a conflict. Finish the merge (resolve the conflict, keep the behaviour of both sides, commit the merge) and make all tests pass."
+    },
+    {
+      "assistant": "I'll start the merge myself and see what git says."
+    },
+    {
+      "bash": "git merge feature/member-discount",
+      "out": "Auto-merging pricing/pricing.py\nCONFLICT (content): Merge conflict in pricing/pricing.py\nAutomatic merge failed; fix conflicts and then commit the result.",
+      "exit": 1
+    },
+    {
+      "bash": "git status --short",
+      "out": "UU pricing/pricing.py\nA  tests/test_member.py",
+      "exit": 0
+    },
+    {
+      "assistant": "One conflicted file. I need to see what each side did before resolving it."
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

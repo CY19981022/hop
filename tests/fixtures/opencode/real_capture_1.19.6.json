@@ -1,0 +1,172 @@
+{
+  "_note": "Real capture from opencode 1.19.6 (`opencode run \"say hi\"`, anonymous free model, no login), 2026-12-08, HOME=/tmp/hop-fh2. Rows of the SQLite tables session/message/part; `data` columns decoded from JSON.",
+  "session": [
+    {
+      "id": "ses_da9b4f6c8ffe9Ftvy3Tyx1ZM30",
+      "project_id": "global",
+      "workspace_id": null,
+      "parent_id": null,
+      "slug": "misty-wolf",
+      "directory": "/workspace",
+      "path": "workspace",
+      "title": "Greeting",
+      "version": "1.19.6",
+      "share_url": null,
+      "summary_additions": 0,
+      "summary_deletions": 0,
+      "summary_files": 0,
+      "summary_diffs": null,
+      "metadata": null,
+      "cost": 0.0,
+      "tokens_input": 5995,
+      "tokens_output": 3,
+      "tokens_reasoning": 0,
+      "tokens_cache_read": 1792,
+      "tokens_cache_write": 0,
+      "revert": null,
+      "permission": [
+        {
+          "permission": "question",
+          "pattern": "*",
+          "action": "deny"
+        },
+        {
+          "permission": "plan_enter",
+          "pattern": "*",
+          "action": "deny"
+        },
+        {
+          "permission": "plan_exit",
+          "pattern": "*",
+          "action": "deny"
+        }
+      ],
+      "agent": "build",
+      "model": {
+        "id": "big-pickle",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "time_created": 1796744087863,
+      "time_updated": 1796744091663,
+      "time_compacting": null,
+      "time_archived": null
+    }
+  ],
+  "message": [
+    {
+      "id": "msg_2564b0bb3001pxVwgh3832EiJh",
+      "session_id": "ses_da9b4f6c8ffe9Ftvy3Tyx1ZM30",
+      "time_created": 1796744088499,
+      "time_updated": 1796744088558,
+      "data": {
+        "role": "user",
+        "time": {
+          "created": 1796744088499
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "opencode",
+          "modelID": "big-pickle"
+        },
+        "summary": {
+          "diffs": []
+        }
+      }
+    },
+    {
+      "id": "msg_2564b0bc9001jlWl8CGjsWeqtb",
+      "session_id": "ses_da9b4f6c8ffe9Ftvy3Tyx1ZM30",
+      "time_created": 1796744088521,
+      "time_updated": 1796744091645,
+      "data": {
+        "parentID": "msg_2564b0bb3001pxVwgh3832EiJh",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/workspace",
+          "root": "/"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 7790,
+          "input": 5995,
+          "output": 3,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 1792
+          }
+        },
+        "modelID": "big-pickle",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796744088521,
+          "completed": 1796744091645
+        },
+        "finish": "stop"
+      }
+    }
+  ],
+  "part": [
+    {
+      "id": "prt_2564b0bba001Eh23iBHP133hdn",
+      "message_id": "msg_2564b0bb3001pxVwgh3832EiJh",
+      "session_id": "ses_da9b4f6c8ffe9Ftvy3Tyx1ZM30",
+      "time_created": 1796744088509,
+      "time_updated": 1796744088510,
+      "data": {
+        "type": "text",
+        "text": "\"say hi\""
+      }
+    },
+    {
+      "id": "prt_2564b17f0001v8F2S24gJUubAJ",
+      "message_id": "msg_2564b0bc9001jlWl8CGjsWeqtb",
+      "session_id": "ses_da9b4f6c8ffe9Ftvy3Tyx1ZM30",
+      "time_created": 1796744091632,
+      "time_updated": 1796744091634,
+      "data": {
+        "type": "step-start"
+      }
+    },
+    {
+      "id": "prt_2564b17f30012uW6glUm6TKXz2",
+      "message_id": "msg_2564b0bc9001jlWl8CGjsWeqtb",
+      "session_id": "ses_da9b4f6c8ffe9Ftvy3Tyx1ZM30",
+      "time_created": 1796744091635,
+      "time_updated": 1796744091638,
+      "data": {
+        "type": "text",
+        "text": "hi",
+        "time": {
+          "start": 1796744091635,
+          "end": 1796744091637
+        }
+      }
+    },
+    {
+      "id": "prt_2564b17f8001f2pK67mF62Ay85",
+      "message_id": "msg_2564b0bc9001jlWl8CGjsWeqtb",
+      "session_id": "ses_da9b4f6c8ffe9Ftvy3Tyx1ZM30",
+      "time_created": 1796744091640,
+      "time_updated": 1796744091641,
+      "data": {
+        "reason": "stop",
+        "type": "step-finish",
+        "tokens": {
+          "total": 7790,
+          "input": 5995,
+          "output": 3,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 1792
+          }
+        },
+        "cost": 0
+      }
+    }
+  ]
+}

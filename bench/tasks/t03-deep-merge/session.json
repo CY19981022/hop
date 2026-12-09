@@ -1,0 +1,48 @@
+{
+  "agent": "claude",
+  "title": "Implement deep_merge for layered config",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Implement deep_merge(base, override) in confkit/merge.py for layered configuration: values in override win and nested dicts are merged recursively."
+    },
+    {
+      "assistant": "I'll check the stub and the existing tests."
+    },
+    {
+      "read": "confkit/merge.py",
+      "out": "def deep_merge(base: dict, override: dict) -> dict:\n    raise NotImplementedError"
+    },
+    {
+      "read": "tests/test_merge.py",
+      "out": "test_override_wins / test_nested"
+    },
+    {
+      "edit": "confkit/merge.py",
+      "old": "    raise NotImplementedError\n",
+      "new": "    for k, v in override.items():\n        ...  # recursive merge; lists concatenated\n    return base\n"
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "assistant": "deep_merge is implemented: nested dicts merge recursively, lists are concatenated, everything else is overridden."
+    },
+    {
+      "user": "Review: three rules were missing from my brief. (1) Lists must be REPLACED, not concatenated. (2) A None value in override means 'delete this key' (also in nested dicts). (3) It must not mutate either input - callers reuse the base dict. Add tests for all three."
+    },
+    {
+      "assistant": "Got it - concatenating lists and mutating base are both wrong. I'll rewrite using a deep copy of base, drop keys whose override value is None, and replace lists. Re-reading the implementation first."
+    },
+    {
+      "read": "confkit/merge.py",
+      "out": "def deep_merge(base, override):\n    for k, v in override.items(): ...  # mutates base, concatenates lists"
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

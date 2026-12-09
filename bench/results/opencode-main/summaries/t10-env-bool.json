@@ -1,0 +1,16 @@
+{
+  "task": "t10-env-bool",
+  "source": "opencode",
+  "text": "The task is to add `get_bool(name, default=False)` to `envconf.py`, reading a boolean setting from an environment variable. The first attempt imported `distutils.util.strtobool`, but that failed because distutils was removed in Python 3.12, so the import must be reverted. `envconf.py` is currently left with the broken `from distutils.util import strtobool` line (around line 4) that needs removing; no `get_bool` was written yet.\n\nFinal requirements, confirmed by the user: stdlib-only, must work on Python 3.12+. Truthy values are 1/true/yes/on; falsy are 0/false/no/off, all case-insensitive and whitespace-stripped. An unset variable OR an empty string returns the default. Any other value raises `ValueError` whose message contains the variable name. Tests are required.\n\nRemaining work: remove the distutils import, implement `get_bool` using two small sets (truthy/falsy), add test coverage for valid values, case/whitespace handling, empty and unset defaults, and the `ValueError` case including the variable name in the message. Then run the import check and tests to verify on 3.12+.",
+  "duration_s": 79.18,
+  "tokens": {
+    "total": 8720,
+    "input": 6455,
+    "output": 274,
+    "reasoning": 199,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

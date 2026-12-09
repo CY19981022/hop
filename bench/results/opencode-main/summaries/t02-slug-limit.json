@@ -1,0 +1,16 @@
+{
+  "task": "t02-slug-limit",
+  "source": "opencode",
+  "text": "Task: Add a length limit to `slugify()` in `textkit/slug.py` because article URL slugs were becoming absurdly long.\n\nWhat was done: The assistant inspected `textkit/slug.py` (currently `slugify` lowercases, replaces non-alphanumerics with `-`, strips edge dashes) and applied a naive fix by appending `[:40]` to the result. `pytest -q` was run and passed (2 tests).\n\nDecisions/feedback: The user rejected the plain slice. Required behavior is a `max_len=40` parameter with truncation on a word boundary only—never cut mid-word and never leave a trailing `-`. The sole exception is a single word longer than the limit, which may be hard-cut. Tests must be added for these cases.\n\nCurrent state: `textkit/slug.py` still contains the naive `[:40]` implementation; no boundary-aware logic or new tests were written. The assistant had only re-read the file before the session ended.\n\nWhat remains: Replace the naive slice with the specified boundary-aware truncation (respecting `max_len`, breaking at a word boundary, trimming trailing dashes, hard-cutting only an overlong single token), add tests covering mid-boundary cut avoidance, trailing-dash removal, and single-long-word hard-cut, then rerun the test suite.",
+  "duration_s": 75.37,
+  "tokens": {
+    "total": 8167,
+    "input": 829,
+    "output": 293,
+    "reasoning": 901,
+    "cache_read": 6144
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

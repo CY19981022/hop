@@ -1,0 +1,9 @@
+[
+  {
+    "sessionId": "8c3d1f2a-4b5e-4f60-8a71-92b3c4d5e6f7",
+    "messageId": 0,
+    "type": "user",
+    "message": "The test test_parse_due_date in tests/test_parser.py fails when the date has a timezone offset like 2026-12-07T09:00:00+08:00. Fix the parser in todo/parser.py without breaking the other tests.",
+    "timestamp": "2026-12-07T01:14:22.000Z"
+  }
+]

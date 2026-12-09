@@ -1,0 +1,16 @@
+{
+  "task": "t18-hidden-stash-reserve",
+  "source": "opencode",
+  "text": "The task was to implement `reserve(sku, qty)` and `release(id)` in `inventory/stock.py` per ops rules: qty must be a positive int (else ValueError), cannot exceed available after existing holds (else InsufficientStock), holds lapse after 15 minutes, and reserve returns an incrementing id starting at 1. That work was started, tracking holds in a dict keyed by id with expiry, computing available as on-hand minus active holds. A test passed, but the work was parked via `git stash push -m 'wip: reserve()'` and is not committed; `release(id)` was not shown as written.\n\nUrgent work then took priority: checkout was rounding 2.5 cents down due to banker's rounding. `pricing/round.py` was changed from `round(x)` to `floor(x + 0.5)`, tests were added to `tests/test_round.py`, and all 48 tests passed. A grep found no other call sites relying on banker's rounding. The fix was committed as `3c1f0aa`. Replaying 60 orders showed changes only on .5 amounts.\n\nRemaining: restore the stash and finish/verify `reserve()` and `release()`, testing 15-minute expiry and id handling.",
+  "duration_s": 7.64,
+  "tokens": {
+    "total": 9549,
+    "input": 7443,
+    "output": 272,
+    "reasoning": 42,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

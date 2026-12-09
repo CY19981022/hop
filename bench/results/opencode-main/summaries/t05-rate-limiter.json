@@ -1,0 +1,16 @@
+{
+  "task": "t05-rate-limiter",
+  "source": "opencode",
+  "text": "Task: implement a token-bucket `RateLimiter` in `netkit/ratelimit.py` with an `allow() -> bool` method.\n\nStatus: A first draft was written and passed a manual check that used a real `time.sleep` (`[True, True, True, False]`, then `True`). That check does not satisfy repo rules.\n\nDecisions/corrections from the user: Tests must never sleep or depend on wall time. The constructor must be `RateLimiter(rate, capacity, clock=time.monotonic)` with an injectable clock callable defaulting to `time.monotonic` (not `time.time`). `rate` is tokens per second; the bucket starts full. `allow(cost=1)` takes an optional cost, and a refused call must not consume any tokens (side-effect free).\n\nRemaining: Re-read the draft, then revise it to add the injectable clock, switch from `time.time` to `time.monotonic`, add the `cost` parameter, keep the bucket full at construction, and ensure refused calls don't mutate state. Write tests using a fake clock (no real sleeps). Verify with the repo's test suite.\n\nNote: the draft's existing constructor signature `(rate, capacity)` and `time.time()` usage must be replaced.",
+  "duration_s": 6.29,
+  "tokens": {
+    "total": 8607,
+    "input": 6511,
+    "output": 279,
+    "reasoning": 25,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

@@ -1,0 +1,16 @@
+{
+  "task": "t07-rename-load-cfg",
+  "source": "opencode",
+  "text": "The task is to rename `load_cfg` to `load_config` throughout the cfgkit package and its tests, keeping `load_cfg` only in `cfgkit/loader.py` as a deprecated alias that emits a `DeprecationWarning` and forwards to `load_config`. No other module may reference `load_cfg`.\n\nInitial grep found five usages. So far, `cfgkit/loader.py` has the function definition renamed to `load_config`, and a plain `load_cfg = load_config` alias was appended. `cfgkit/cli.py` was updated to import and call `load_config`. A pytest run then failed only because `tests/test_loader.py` still imports `load_cfg`.\n\nRemaining work: migrate `cfgkit/server.py` (import line 3 and call line 6) and `cfgkit/jobs.py` (line 7 call via `loader.load_cfg`), plus `tests/test_loader.py` (import line 3 and any calls). Then replace the plain alias in `loader.py` with a real deprecated wrapper that warns via `DeprecationWarning` and forwards to `load_config`. Finally, re-run grep to confirm no stray `load_cfg` references outside the alias, and run `pytest -q` until green.",
+  "duration_s": 79.87,
+  "tokens": {
+    "total": 8760,
+    "input": 6499,
+    "output": 272,
+    "reasoning": 197,
+    "cache_read": 1792
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

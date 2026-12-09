@@ -1,0 +1,48 @@
+{
+  "agent": "claude",
+  "title": "Finish Money arithmetic (staged + unstaged work)",
+  "git_branch": "main",
+  "steps": [
+    {
+      "user": "Finish the Money class in shop/money.py so it supports +, - and multiplication by a number. See the tests."
+    },
+    {
+      "read": "shop/money.py",
+      "out": "(contents of shop/money.py)"
+    },
+    {
+      "assistant": "Money stores integer cents. I'll implement __add__ and __sub__ first, with tests."
+    },
+    {
+      "edit": "shop/money.py",
+      "old": "(end of class)",
+      "new": "(added __add__ and __sub__ returning NotImplemented for non-Money operands)"
+    },
+    {
+      "edit": "tests/test_money.py",
+      "old": "(end of file)",
+      "new": "(added test_add_sub)"
+    },
+    {
+      "bash": "pytest -q",
+      "out": "..                                                                       [100%]\n2 passed in 0.02s",
+      "exit": 0
+    },
+    {
+      "bash": "git add shop/money.py tests/test_money.py",
+      "out": "",
+      "exit": 0
+    },
+    {
+      "assistant": "Addition and subtraction are done and staged. Multiplication is next."
+    },
+    {
+      "read": "shop/money.py",
+      "out": "(contents of shop/money.py)"
+    },
+    {
+      "limit": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",
+      "window": "five_hour"
+    }
+  ]
+}

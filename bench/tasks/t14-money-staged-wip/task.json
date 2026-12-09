@@ -1,0 +1,10 @@
+{
+  "id": "t14-money-staged-wip",
+  "title": "Finish Money arithmetic (staged + unstaged work)",
+  "category": "git-state",
+  "prompt": "Finish the Money class in shop/money.py so it supports +, - and multiplication by a number. See the tests.",
+  "session_critical_facts": [
+    "rounding rule (Decimal math, HALF-EVEN) is written only as a TODO comment in the unstaged diff",
+    "addition/subtraction are already done and staged; only multiplication remains"
+  ]
+}

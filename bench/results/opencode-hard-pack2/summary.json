@@ -1,0 +1,86 @@
+{
+  "conditions": {
+    "hop": {
+      "all": {
+        "n": 10,
+        "completed": 10,
+        "rate": 1.0,
+        "ci95": [
+          0.722,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 165.7,
+        "mean_steps": 9,
+        "mean_tool_calls": 13.4,
+        "mean_tokens_total": 155848,
+        "mean_tokens_io": 21921
+      },
+      "hard-bigdiff": {
+        "n": 2,
+        "completed": 2,
+        "rate": 1.0,
+        "ci95": [
+          0.342,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 226.5,
+        "mean_steps": 13.5,
+        "mean_tool_calls": 21,
+        "mean_tokens_total": 422952,
+        "mean_tokens_io": 50792
+      },
+      "hard-hidden-state": {
+        "n": 4,
+        "completed": 4,
+        "rate": 1.0,
+        "ci95": [
+          0.51,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 159.7,
+        "mean_steps": 8.8,
+        "mean_tool_calls": 12.8,
+        "mean_tokens_total": 101625,
+        "mean_tokens_io": 15001
+      },
+      "hard-noisy": {
+        "n": 4,
+        "completed": 4,
+        "rate": 1.0,
+        "ci95": [
+          0.51,
+          1.0
+        ],
+        "timeouts": 0,
+        "mean_duration_s": 141.3,
+        "mean_steps": 7,
+        "mean_tool_calls": 10.2,
+        "mean_tokens_total": 76518,
+        "mean_tokens_io": 14406
+      }
+    }
+  },
+  "errors": {
+    "hop": 0
+  },
+  "tasks": {
+    "t15-noisy-log-parser": {
+      "hop": "2/2"
+    },
+    "t16-noisy-finance-export": {
+      "hop": "2/2"
+    },
+    "t17-bigdiff-carrier-migration": {
+      "hop": "2/2"
+    },
+    "t18-hidden-stash-reserve": {
+      "hop": "2/2"
+    },
+    "t19-hidden-reverted-cache": {
+      "hop": "2/2"
+    }
+  }
+}

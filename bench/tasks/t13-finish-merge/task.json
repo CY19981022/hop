@@ -1,0 +1,10 @@
+{
+  "id": "t13-finish-merge",
+  "title": "Finish the in-progress merge",
+  "category": "git-state",
+  "prompt": "A merge of branch feature/member-discount into main is in progress and stopped on a conflict. Finish the merge (resolve the conflict, keep the behaviour of both sides, commit the merge) and make all tests pass.",
+  "session_critical_facts": [
+    "the conflict markers and both sides' intent exist only in the working tree (git status: unmerged pricing/pricing.py)",
+    "main side: half-up Decimal rounding; feature side: member=True gives 10% off before rounding"
+  ]
+}

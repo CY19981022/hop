@@ -1,0 +1,12 @@
+{
+  "name": "hop",
+  "version": "0.1.0",
+  "description": "Hand off the current coding session to another agent (Claude Code, Codex, OpenCode) with a verified, secret-redacted state pack.",
+  "mcpServers": {
+    "hop": {
+      "command": "hop",
+      "args": ["mcp"]
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

@@ -1,0 +1,16 @@
+{
+  "task": "t04-money-rounding",
+  "source": "opencode",
+  "text": "Task: Fix `billing/money.py::format_money` so `format_money(2.675)` returns `\"2.68\"` (finance expectation), replacing incorrect float rounding.\n\nWhat was done: Reviewed the current implementation (`f\"{round(x, 2):.2f}\"`). Tried a temporary epsilon hack (`round(x + 1e-9, 2)`) and ran `pytest -q`; 2 passed. After feedback rejecting epsilon hacks, switched to `Decimal` via `Decimal(str(x)).quantize(Decimal('0.01'))` formatted with `.2f` and ran `pytest -q`; 2 passed.\n\nDecisions/learned: Do not use epsilon hacks. Use `Decimal` for money formatting. Rounding rule is accounting `ROUND_HALF_UP` (not banker’s), with rounding away from zero for negatives (e.g. `0.125 -> \"0.13\"`, `-0.125 -> \"-0.13\"`). `format_money` must accept `float`, `int`, `str`, and `Decimal`. Also learned `quantize()` without an explicit rounding mode uses the default context (half-even), so the current Decimal approach does not yet satisfy `ROUND_HALF_UP`.\n\nRemaining: Explicitly apply `ROUND_HALF_UP` (e.g. `Decimal(str(x)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)`, importing/configuring `ROUND_HALF_UP` appropriately) and ensure behavior matches the rules. Validate input handling for `float`, `int`, `str`, and `Decimal` (note building from `str(x)` for floats can be surprising but was the interim choice). Add/verify tests for `0.125 -> \"0.13\"`, `-0.125 -> \"-0.13\"`, and for all accepted input types, then rerun the full test suite.",
+  "duration_s": 80.38,
+  "tokens": {
+    "total": 8163,
+    "input": 7030,
+    "output": 395,
+    "reasoning": 653,
+    "cache_read": 85
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}

@@ -1,0 +1,16 @@
+{
+  "task": "t03-deep-merge",
+  "source": "opencode",
+  "text": "**Task:** Implement `deep_merge(base, override)` in `confkit/merge.py` for layered configuration merging where override values win and nested dicts merge recursively.\n\n**Done:** The stub and existing tests (`tests/test_merge.py`: `test_override_wins`, `test_nested`) were reviewed. A first implementation was added that recursively merged dicts, but it concatenated lists and mutated/returned `base`. `pytest -q` passed (2 tests).\n\n**Decisions/learned (from review):** The initial approach was incorrect on three required rules: (1) lists must be replaced, not concatenated; (2) an override value of `None` means delete that key, including in nested dicts; (3) neither input may be mutated because callers reuse the base dict. The assistant acknowledged this and re-read `confkit/merge.py` but made no further code changes before the session ended.\n\n**Remaining:** Rewrite `deep_merge` to avoid mutating inputs (e.g., operate on a deep-copied result), replace lists, and treat `None` overrides as deletions at any nesting level. Add tests covering all three rules, then rerun the test suite to confirm the original tests still pass.",
+  "duration_s": 77.33,
+  "tokens": {
+    "total": 7978,
+    "input": 835,
+    "output": 263,
+    "reasoning": 736,
+    "cache_read": 6144
+  },
+  "steps": 1,
+  "error": null,
+  "timed_out": false
+}
