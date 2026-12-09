@@ -541,6 +541,8 @@ def redact_pack(pack: HandoffPack, redactor: Redactor | None = None) -> HandoffP
         m.text = r.redact(m.text)
     for u in pack.user_messages:
         u.text = r.redact(u.text)
+    if pack.latest_instruction is not None:
+        pack.latest_instruction.text = r.redact(pack.latest_instruction.text)
     if pack.limit_event:
         pack.limit_event.message = r.redact(pack.limit_event.message)
     pack.warnings = [r.redact(w) for w in pack.warnings]

@@ -14,7 +14,7 @@ git 此刻的真实状态、最近一次测试结果、已经试过且失败的�
 重新录制：[`docs/demo/record.sh`](docs/demo/record.sh)，说明见 [docs/demo/README.md](docs/demo/README.md)。</sub>
 
 > **状态：v0.1（pre-alpha）。** 目前可用：四个会话适配器（Claude Code、Codex CLI、Gemini CLI、OpenCode）、
-> git 采集、脱敏、Markdown/JSON 交接包（`hop pack`，仅仓库状态**和**从会话读取都可用）、`hop resume`（含 `--dry-run` 和 `--to auto`）、`hop watch`（额度用尽时自动接力）、
+> git 采集、脱敏、Markdown/JSON 交接包（`hop pack`，仅仓库状态**和**从会话读取都可用）、`hop resume`（含 `--dry-run` 和 `--to auto`）、`hop watch`（额度用尽时接力，无人值守的连续切换仍在实验阶段）、
 > `hop list`、`hop doctor`、MCP 服务（`hop mcp`）和 `hop install-integrations`。
 > 基准测试已完成：结果见 [bench/README.md](bench/README.md)。
 
@@ -49,6 +49,8 @@ pip install -e ".[dev]"   # 开发模式（见 CONTRIBUTING.md）
 验证：`hop --version`、`hop doctor`。
 
 ## 30 秒上手
+
+> 目前建议先人工核对交接包，再启动接手者；无人值守的连续切换还在实验阶段。
 
 ```bash
 cd your-repo
@@ -281,7 +283,7 @@ Hop 并不取代它们。
 ## 路线图（v0.1）
 
 - [x] 契约（`model.py`、JSON Schema）、CLI 骨架、git 采集、脱敏、Markdown/JSON 渲染
-- [x] `hop pack`（仅仓库）、`hop resume`（含 `--dry-run` 和 `--to auto`）、`hop watch`（额度用尽时自动接力）、`hop doctor`、四个 agent 的启动命令
+- [x] `hop pack`（仅仓库）、`hop resume`（含 `--dry-run` 和 `--to auto`）、`hop watch`（额度用尽时接力，无人值守的连续切换仍在实验阶段）、`hop doctor`、四个 agent 的启动命令
 - [x] 会话适配器：Claude Code、Codex CLI、Gemini CLI、OpenCode
 - [x] 从会话提取事实（目标 / 决策 / 失败的尝试 / 下一步）与最近一次测试
 - [x] `hop mcp` 服务与 agent skill / 斜杠命令文件（`skills/`、`hop install-integrations`）

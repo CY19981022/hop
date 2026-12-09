@@ -20,6 +20,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import replace
 
 from hop.model import Decision, FailedAttempt, Message, Session, SessionFacts, ToolCall
+from hop.pack.multihop import real_user_messages
 
 HARD_CAP = 4000
 MAX_ITEMS = 8
@@ -147,8 +148,13 @@ def _chat(session: Session, role: str) -> list[Message]:
 # --------------------------------------------------------------------------- goal
 
 
+def _human_users(session: Session) -> list[Message]:
+    """User turns a human wrote: Hop's own bootstrap prompt is not the goal nor an instruction."""
+    return real_user_messages(session.messages)
+
+
 def _extract_goal(session: Session) -> str:
-    for m in _chat(session, "user"):
+    for m in _human_users(session):
         text = m.text.strip()
         if _NOISE_USER.match(text) or _ACK.match(text):
             continue
@@ -169,7 +175,7 @@ def _extract_decisions(session: Session) -> list[Decision]:
             reason = _squash(next(g for g in rm.groups() if g)) if rm else None
             text = _squash(s[: rm.start()].rstrip(" ,;-—") if rm and rm.start() > 12 else s)
             out.append(Decision(text=text, rationale=reason))
-    users = _chat(session, "user")
+    users = _human_users(session)
     first_goal = _extract_goal(session)
     for m in users:
         for s in _sentences(m.text):

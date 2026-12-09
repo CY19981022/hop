@@ -20,7 +20,7 @@ from pathlib import Path
 import hop
 from hop.model import HandoffPack, Message, PackMessage, Session, UserTurn
 from hop.pack.budget import bytes_for_tokens, estimate_tokens, select_diff
-from hop.pack.clock import now_rfc3339
+from hop.pack.clock import now_rfc3339, now_utc
 from hop.pack.facts import (
     Refiner,
     clip_facts,
@@ -29,6 +29,8 @@ from hop.pack.facts import (
     refiner_transcript,
 )
 from hop.pack.git import MAX_STASHES, collect_git_state
+from hop.pack.instruction import latest_instruction, strip_superseded, supersede_steps
+from hop.pack.multihop import find_bootstrap, inherit_from_parent, real_user_messages
 from hop.pack.redact import Redactor, redact_pack
 from hop.pack.render import render_markdown
 from hop.pack.sensitive import diff_paths, split_diff
@@ -104,8 +106,12 @@ def build_pack(
 
     if rerun_tests:
         _attach_rerun(pack, cwd, rerun_tests, rerun_timeout)
+    if session is not None:  # started from a Hop bootstrap prompt? carry earlier hops' context over
+        inherit_from_parent(pack, session.messages, cwd)
 
     _add_ground_truth_steps(pack, cwd)
+    if pack.latest_instruction is not None:  # the newest direction overrides older plans
+        pack.facts.next_steps = supersede_steps(pack.facts.next_steps, pack.latest_instruction.text)
     if redactor is not None:
         redact_pack(pack, redactor)  # on full-length text; clipping happens afterwards
     _fit(pack, max_tokens or 0, _priority_paths(pack, cwd))
@@ -126,7 +132,14 @@ def select_tail(messages: Sequence[Message]) -> list[PackMessage]:
     messages. Assistant/tool/system messages are compressed to ``TAIL_OTHER_CHARS`` characters
     (their beginning), so a long tool dump cannot crowd out the user's instructions.
     """
-    candidates = [m for m in messages if m.kind == "message" and m.text.strip()]
+    human = {id(m) for m in real_user_messages(messages)}
+    candidates = [
+        m
+        for m in messages
+        if m.kind == "message"
+        and m.text.strip()
+        and (m.role != "user" or id(m) in human)  # drop Hop's bootstrap prompt
+    ]
     chosen: dict[int, PackMessage] = {}
     used = 0
 
@@ -156,7 +169,7 @@ def collect_user_turns(messages: Sequence[Message]) -> list[UserTurn]:
     Full text (bounded only by ``MAX_MESSAGE_CHARS``): redaction runs on it first, and
     :func:`budget_user_turns` cuts it down afterwards, so a secret is never half-visible.
     """
-    turns = [m for m in messages if m.role == "user" and m.kind == "message" and m.text.strip()]
+    turns = real_user_messages(messages)  # Hop's own bootstrap prompt is not a user turn
     return [
         UserTurn(turn=i, text=m.text.strip()[:MAX_MESSAGE_CHARS], timestamp=m.timestamp)
         for i, m in enumerate(turns, 1)
@@ -231,6 +244,9 @@ def _attach_session(
     pack.warnings.extend(session.warnings)
     pack.recent_messages = select_tail(session.messages)
     pack.user_messages = collect_user_turns(session.messages)
+    pack.latest_instruction = latest_instruction(
+        pack.user_messages, skip_first=find_bootstrap(session.messages) is None
+    )
 
 
 def _attach_rerun(
@@ -267,7 +283,9 @@ def _add_ground_truth_steps(pack: HandoffPack, cwd: Path) -> None:
         post.append(f"Make the failing tests pass: `{t.command}` ({what})")
     if g.is_repo and g.dirty:
         post.append("Review the uncommitted changes (`git diff HEAD`), then commit or continue.")
-    seen = {_k(s) for s in pack.facts.next_steps}
+    seen = {
+        _k(strip_superseded(s)) for s in pack.facts.next_steps
+    }  # a labelled step is the same step
     merged = [s for s in pre if _k(s) not in seen] + pack.facts.next_steps
     merged += [s for s in post if _k(s) not in seen]
     pack.facts.next_steps = merged[:MAX_NEXT_STEPS]
@@ -310,6 +328,8 @@ def _fit(pack: HandoffPack, max_tokens: int, priority: list[str]) -> None:
     pack.user_messages = (
         budget_user_turns(pack.user_messages, user_total) if pack.user_messages else []
     )
+    if pack.latest_instruction is not None:
+        pack.latest_instruction.text = _cut_turn(pack.latest_instruction.text, USER_TURN_CHARS)
     if pack.last_test_run is not None:
         pack.last_test_run.output_tail = _clip_lines(pack.last_test_run.output_tail)
     full = pack.git.diff
@@ -390,18 +410,75 @@ def _order_files(pack: HandoffPack) -> None:
         pack.warnings.append(f"files_touched: {dropped} less relevant entries omitted")
 
 
+MAX_PACK_SEQ = 10_000  # collisions tolerated for one stem before giving up
+
+
+def _pack_stem() -> str:
+    """``pack-20261208T093000-123456Z``: microsecond resolution, sorts chronologically."""
+    t = now_utc()
+    return f"pack-{t:%Y%m%dT%H%M%S}-{t.microsecond:06d}Z"
+
+
+def _create_exclusive(path: Path) -> int:
+    return os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+
+
+def _reserve_pair(out_dir: Path, stem: str | None) -> tuple[Path, Path, int, int]:
+    """Create ``<stem>.md`` and ``<stem>.json`` exclusively (``O_EXCL``) and return them open.
+
+    An explicit ``stem`` that already exists (either file) is an error. A generated one gets a
+    ``-2``, ``-3``... suffix until both names are free, so an existing pack is never overwritten
+    and the two files of a pair always share one stem. Safe against concurrent writers.
+    """
+    explicit = stem is not None
+    base = stem or _pack_stem()
+    for seq in range(1, MAX_PACK_SEQ + 1):
+        name = base if seq == 1 else f"{base}-{seq}"
+        md, js = out_dir / f"{name}.md", out_dir / f"{name}.json"
+        try:
+            md_fd = _create_exclusive(md)
+        except FileExistsError:
+            if explicit:
+                raise FileExistsError(f"refusing to overwrite existing pack file: {md}") from None
+            continue
+        try:
+            js_fd = _create_exclusive(js)
+        except FileExistsError:
+            os.close(md_fd)
+            md.unlink(missing_ok=True)  # only the file this call just created
+            if explicit:
+                raise FileExistsError(f"refusing to overwrite existing pack file: {js}") from None
+            continue
+        except BaseException:
+            os.close(md_fd)
+            md.unlink(missing_ok=True)
+            raise
+        return md, js, md_fd, js_fd
+    raise FileExistsError(f"could not find a free pack name starting with {base!r} in {out_dir}")
+
+
 def write_pack(pack: HandoffPack, out_dir: Path, *, stem: str | None = None) -> tuple[Path, Path]:
-    """Write ``<stem>.md`` and ``<stem>.json`` into ``out_dir``; return both paths."""
+    """Write ``<stem>.md`` and ``<stem>.json`` into ``out_dir``; return both paths.
+
+    Never overwrites: files are created exclusively. The default stem has microsecond resolution
+    and a ``-N`` sequence number is appended on a collision; an explicit ``stem`` that exists
+    raises :class:`FileExistsError`. Both files of the pair always carry the same stem.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     ignore = out_dir / ".gitignore"
     if not ignore.exists():  # self-ignoring dir: packs may hold proprietary diffs, never commit
         ignore.write_text("*\n", encoding="utf-8")
-    stem = (
-        stem
-        or "pack-" + pack.created_at.replace(":", "").replace("-", "").replace("+0000", "Z")[:16]
-    )
-    md, js = out_dir / f"{stem}.md", out_dir / f"{stem}.json"
-    md.write_text(render_markdown(pack), encoding="utf-8")
-    js.write_text(json.dumps(pack.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    md_text = render_markdown(pack)
+    js_text = json.dumps(pack.to_dict(), indent=2, ensure_ascii=False) + "\n"
+    md, js, md_fd, js_fd = _reserve_pair(out_dir, stem)
+    try:
+        with os.fdopen(md_fd, "w", encoding="utf-8") as f:
+            f.write(md_text)
+        with os.fdopen(js_fd, "w", encoding="utf-8") as f:
+            f.write(js_text)
+    except BaseException:
+        md.unlink(missing_ok=True)  # both were created by this call: leave no half pair behind
+        js.unlink(missing_ok=True)
+        raise
     return md, js

@@ -60,6 +60,31 @@ versioning: [SemVer](https://semver.org/) (pre-1.0: minor versions may break thi
   `/workflows`, `/triggers`) is masked (`slack-webhook`).
 - `SOURCE_DATE_EPOCH` (integer seconds since the Unix epoch) pins `created_at` and the timestamps of test
   runs recorded by Hop, for reproducible packs.
+- `--force` and a same-project guard: `hop pack` and `hop resume` refuse (exit 1) a session whose `cwd`
+  belongs to a different project (git top level) than `--cwd`; `hop resume --pack` refuses a pack whose
+  `cwd` belongs to another project; `hop watch` in log mode (adapter polling or `--log FILE`) refuses to
+  relay such a session, and prints `No pack written, no agent launched.`. `--force` overrides the check
+  in all of these cases (`hop pack`, `hop resume`, `hop resume --pack`, `hop watch`), and each of them
+  prints a warning when it continues because of `--force`.
+- Latest user instruction (`latest_instruction`): Hop finds the newest user turn that changes direction
+  (pause, redirect, or a resume that lifts an earlier pause; Chinese and English wording). It is shown in
+  bold at the top of `## Next steps` as `**最新指令 / Latest instruction**`, and older next steps that
+  conflict with it are prefixed `[superseded by the latest instruction] ` and moved to the end. Detection is
+  heuristic and can miss or misjudge a turn.
+- Multi-hop handoffs (`parent_pack`): when a session starts with Hop's own bootstrap prompt, the prompt is
+  not treated as the user's goal; the parent pack is the one named in the prompt, or, if that file is not
+  found, the newest `pack-*.json` in `<cwd>/.hop/` (with a warning). When the parent pack is read, the
+  goal is always the parent's: the session title and later human user turns never replace it. Later
+  human turns still go to `User messages`, and a direction change among them (`改做 X`, `instead do X`)
+  becomes the latest instruction at the top of `## Next steps` without changing the goal. If the parent
+  pack is missing or damaged, or its goal is empty, the goal falls back to the one extracted from this
+  session, excluding the bootstrap prompt and a session title derived from it. Inherited
+  `next_steps`: if this pack has no latest instruction, a `[superseded by the latest instruction] `
+  prefix inherited with them is removed and the formerly demoted steps go back to the front; if an
+  instruction is still in force, each such step keeps exactly one prefix. From the parent Hop also
+  inherits: decisions and failed attempts (merged and deduplicated, at most 12 each); `last_test_run` only if this
+  session has no test result; `next_steps` only if this session has none; and `latest_instruction` if,
+  apart from the bootstrap prompt, no user said anything in this session.
 
 ### Changed
 - Markdown pack: **`## Next steps` is now the first section**.
@@ -67,4 +92,8 @@ versioning: [SemVer](https://semver.org/) (pre-1.0: minor versions may break thi
 - Pack: the `Conversation tail` is chosen by a character budget (6,000 characters) instead of a fixed number of
   messages; user turns get the budget first (up to 1,500 characters each), assistant/tool/system messages are
   compressed to 300 characters.
+- Pack file names are `pack-<UTC date>T<time>-<microseconds>Z` (microsecond resolution). The `.md` and
+  `.json` of a pair are created exclusively (`O_EXCL`); on a name collision a `-2`, `-3`, ... suffix is
+  added, so an existing pack is never overwritten. An explicit `stem` passed to the Python API
+  `write_pack()` raises `FileExistsError` if either file exists (there is no CLI flag for it).
 

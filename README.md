@@ -16,7 +16,8 @@ already tried, what comes next. Secrets are redacted before anything is written.
 
 > **Status: v0.1 (pre-alpha).** Works today: the four session adapters (Claude Code, Codex CLI, Gemini CLI,
 > OpenCode), git collector, redactor, Markdown/JSON pack (`hop pack` repo-only **and** from a session),
-> `hop resume` (incl. `--dry-run` and `--to auto`), `hop watch` (automatic handoff on a usage limit), `hop list`,
+> `hop resume` (incl. `--dry-run` and `--to auto`), `hop watch` (handoff on a usage limit; unattended chains
+> are experimental), `hop list`,
 > `hop doctor`, the MCP server (`hop mcp`) and `hop install-integrations`.
 > The benchmark is done: results in [bench/README.md](bench/README.md).
 
@@ -52,6 +53,9 @@ pip install -e ".[dev]"   # development (see CONTRIBUTING.md)
 Check it: `hop --version` and `hop doctor`.
 
 ## 30-second quick start
+
+> **Review the handoff pack yourself before you launch the next agent.** Unattended chained
+> handoffs are still experimental.
 
 ```bash
 cd your-repo
@@ -304,7 +308,7 @@ and open network access during the runs. Do not quote any of this as "Hop beats 
 - [x] `hop pack` (repo-only), `hop resume` (+ `--dry-run`), `hop doctor`, launch argv for 4 agents
 - [x] session adapters: Claude Code, Codex CLI, Gemini CLI, OpenCode
 - [x] fact extraction from sessions (goal / decisions / failed attempts / next steps), last test run
-- [x] `hop watch` (usage-limit detection → automatic resume, wrapper and log modes)
+- [x] `hop watch` (usage-limit detection → resume, wrapper and log modes; unattended chains experimental)
 - [x] `hop mcp` server and agent skill / slash-command files (`skills/`, `hop install-integrations`)
 - [x] benchmark: no handoff vs LLM summary vs raw log tail vs Hop pack ([bench/README.md](bench/README.md))
 - [ ] publish to PyPI (name `hop-agent`)

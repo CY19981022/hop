@@ -283,12 +283,14 @@ class HandoffPack:
     target_agent: str | None = None
     session_id: str | None = None
     cwd: str = ""
+    parent_pack: str | None = None  # path of the pack this one continues (multi-hop handoff)
     facts: SessionFacts = field(default_factory=SessionFacts)
     git: GitState = field(default_factory=GitState)
     files_touched: list[FileTouch] = field(default_factory=list)
     last_test_run: TestRun | None = None
     recent_messages: list[PackMessage] = field(default_factory=list)
     user_messages: list[UserTurn] = field(default_factory=list)  # all user turns, budgeted
+    latest_instruction: UserTurn | None = None  # newest user turn that changes direction
     limit_event: LimitEvent | None = None
     redactions: RedactionReport = field(default_factory=RedactionReport)
     warnings: list[str] = field(default_factory=list)

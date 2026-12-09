@@ -99,7 +99,17 @@ def render_markdown(pack: HandoffPack) -> str:
         "",
         "## Next steps",
     ]
-    out += [f"{i}. {_line(s)}" for i, s in enumerate(f.next_steps, 1)] or [_FALLBACK_NEXT]
+    li = pack.latest_instruction
+    if li is not None:
+        out += [
+            f"**最新指令 / Latest instruction** (user turn {li.turn}) - this overrides every earlier "
+            "plan, including the steps below; follow it first:",
+            *_quote(li.text),
+            "",
+        ]
+    out += [f"{i}. {_line(s)}" for i, s in enumerate(f.next_steps, 1)] or (
+        [] if li is not None else [_FALLBACK_NEXT]
+    )
     out += ["", "## Goal"]
     out += _quote(f.goal) if f.goal else ["_unknown - no session attached_"]
     out += ["", "## Repo state (verified)"]

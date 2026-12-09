@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import os
 import queue
 import shutil
@@ -38,7 +39,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from hop.adapters import adapter_names, get_adapter
-from hop.commands._common import EXIT_ERROR, EXIT_NOT_IMPLEMENTED, EXIT_OK, err
+from hop.commands._common import (
+    EXIT_ERROR,
+    EXIT_NOT_IMPLEMENTED,
+    EXIT_OK,
+    err,
+    project_mismatch_error,
+    same_project,
+)
 from hop.commands.resume import (
     add_pack_arguments,
     add_target_arguments,
@@ -90,6 +98,11 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
         help="extra argument for the fallback CLI (repeatable), e.g. --target-arg=--model ...",
     )
     add_pack_arguments(p)
+    p.add_argument(
+        "--force",
+        action="store_true",
+        help="relay even when the watched session belongs to a different project than --cwd",
+    )
     p.add_argument("--log", type=Path, help="tail this raw session log file instead of the adapter")
     p.add_argument(
         "--on-limit",
@@ -447,6 +460,63 @@ def _wrapper(ctx: Ctx, command: list[str]) -> int:
         argv = nxt
 
 
+def cwd_from_log_text(agent: str, text: str) -> str | None:
+    """Project directory recorded in a raw session log, if the format stores one.
+
+    claude: top-level ``cwd``; codex: ``session_meta.payload.cwd``; opencode: ``directory``.
+    Gemini chat logs carry no cwd (it is in the sibling ``.project_root`` file, see
+    :func:`log_project_cwd`). Returns the first value found; None when unknown.
+    """
+    for line in text.splitlines():
+        s = line.strip()
+        if not s.startswith("{"):
+            continue
+        try:
+            obj = json.loads(s)
+        except ValueError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        cand = obj.get("cwd")
+        if not cand and isinstance(obj.get("payload"), dict):
+            cand = obj["payload"].get("cwd")
+        if not cand and agent == "opencode":
+            cand = obj.get("directory")
+        if isinstance(cand, str) and cand:
+            return cand
+    return None
+
+
+def log_project_cwd(agent: str, log: Path, text: str) -> str | None:
+    cwd = cwd_from_log_text(agent, text)
+    if cwd is None and agent == "gemini":
+        root_file = Path(log).parent.parent / ".project_root"  # chats/<file> -> project dir
+        try:
+            cwd = root_file.read_text(encoding="utf-8").strip() or None
+        except OSError:
+            cwd = None
+    return cwd
+
+
+def check_session_project(ctx: Ctx, session: Session) -> bool:
+    """False when ``session`` belongs to another project and ``--force`` was not given."""
+    scwd = session.cwd
+    if not scwd or same_project(scwd, ctx.cwd):
+        return True
+    if getattr(ctx.args, "force", False):
+        print(
+            f"hop: warning: {session.agent} session {session.session_id} belongs to {scwd}, but "
+            f"the current project is {ctx.cwd}; relaying here because of --force",
+            file=sys.stderr,
+        )
+        return True
+    err(
+        project_mismatch_error(f"{session.agent} session {session.session_id}", scwd, ctx.cwd)
+        + " No pack written, no agent launched."
+    )
+    return False
+
+
 def _log_mode(ctx: Ctx, agent: str, sleep: Sleep) -> int:
     a = ctx.args
     log: Path | None = a.log
@@ -464,6 +534,9 @@ def _log_mode(ctx: Ctx, agent: str, sleep: Sleep) -> int:
                 ev = None
             if ev:
                 session = session_for_pack(agent, ctx.cwd, ev, text[-TAIL_BYTES:], ctx.loader)
+                log_cwd = log_project_cwd(agent, log, _read_all(log))
+                if log_cwd:
+                    session.cwd = log_cwd
         else:
             ad = get_adapter(agent)
             try:
@@ -481,6 +554,8 @@ def _log_mode(ctx: Ctx, agent: str, sleep: Sleep) -> int:
             if session is not None:
                 ev = _session_limit(session, baseline, once=a.once)
         if ev is not None and session is not None:
+            if not check_session_project(ctx, session):
+                return EXIT_ERROR
             nxt = _handle_limit(ctx, agent, ev, session)
             if nxt is None:
                 return EXIT_ERROR if a.once else EXIT_OK
@@ -490,6 +565,18 @@ def _log_mode(ctx: Ctx, agent: str, sleep: Sleep) -> int:
             print("hop: no usage limit detected")
             return EXIT_OK
         sleep(a.interval)
+
+
+LOG_HEAD_BYTES = 1_000_000  # cwd lives in the first records (claude/codex) or project file
+
+
+def _read_all(path: Path) -> str:
+    """The head of a log file (for cwd lookup); '' when unreadable."""
+    try:
+        with Path(path).open("rb") as f:
+            return f.read(LOG_HEAD_BYTES).decode("utf-8", "replace")
+    except OSError:
+        return ""
 
 
 def _read_new(path: Path, offset: int) -> tuple[str, int]:

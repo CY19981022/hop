@@ -47,6 +47,16 @@
     "cwd": {
       "type": "string"
     },
+    "parent_pack": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "facts": {
       "$ref": "#/$defs/SessionFacts"
     },
@@ -80,6 +90,16 @@
       "items": {
         "$ref": "#/$defs/UserTurn"
       }
+    },
+    "latest_instruction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UserTurn"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "limit_event": {
       "anyOf": [

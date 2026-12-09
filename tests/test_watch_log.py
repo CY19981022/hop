@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -167,11 +168,11 @@ class FakeAdapter:
         return self.sessions.pop(0) if len(self.sessions) > 1 else self.sessions[0]
 
 
-def _sess(*events: LimitEvent, messages=()) -> Session:
+def _sess(*events: LimitEvent, messages=(), cwd: str | None = None) -> Session:
     return Session(
         agent="claude",
         session_id="s1",
-        cwd="/r",
+        cwd=cwd,
         limit_events=list(events),
         messages=list(messages),
     )
@@ -292,3 +293,100 @@ def test_once_help_describes_exit_codes(capsys):
     assert "1 = limit found but no relay" in once
     assert "target's exit code" in once
     assert "wrapper mode" in once and "never exits early" in once
+
+
+# --------------------------------------------------------------------------- session log from another project
+
+
+def _git_repo(path: Path) -> Path:
+    path.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=path, check=True)
+    return path
+
+
+def _codex_log(path: Path, session_cwd: str | None) -> Path:
+    meta_payload: dict = {"id": "0198f3a2-5d1e-7c4b-b6a0-2e9f8d7c6b5a"}
+    if session_cwd is not None:
+        meta_payload["cwd"] = session_cwd
+    lines = [
+        {"timestamp": "2026-12-08T05:00:00Z", "type": "session_meta", "payload": meta_payload},
+        {
+            "timestamp": "2026-12-08T05:01:00Z",
+            "type": "event_msg",
+            "payload": {
+                "type": "error",
+                "codex_error_info": "usage_limit_exceeded",
+                "message": "You’ve hit your usage limit. Try again later.",
+            },
+        },
+    ]
+    path.write_text("".join(json.dumps(x) + "\n" for x in lines))
+    return path
+
+
+def _run_log_watch(repo: Path, log: Path, *extra: str):
+    launched: list = []
+    args = parse(
+        "--agent", "codex", "--log", str(log), "--once", "--on-limit", "switch",
+        "--to", "gemini", *extra, "--cwd", str(repo),
+    )  # fmt: skip
+    rc = watch.run(
+        args,
+        which=which_all,
+        runner=lambda a, c: launched.append(a) or 0,
+        loader=lambda a, c: None,
+    )
+    return rc, launched
+
+
+def test_log_of_other_project_is_refused(repo, tmp_path, capsys):
+    other = _git_repo(tmp_path / "project-a")
+    log = _codex_log(tmp_path / "rollout.jsonl", str(other))
+    rc, launched = _run_log_watch(repo, log)
+    err_out = capsys.readouterr().err
+    assert rc == 1
+    assert launched == []
+    assert not list((repo / ".hop").glob("pack-*"))
+    assert str(other.resolve()) in err_out and str(repo.resolve()) in err_out
+    assert "--force" in err_out
+
+
+def test_log_of_other_project_with_force_warns_and_relays(repo, tmp_path, capsys):
+    other = _git_repo(tmp_path / "project-a")
+    log = _codex_log(tmp_path / "rollout.jsonl", str(other))
+    rc, launched = _run_log_watch(repo, log, "--force")
+    err_out = capsys.readouterr().err
+    assert rc == 0 and len(launched) == 1
+    assert "warning" in err_out and "--force" in err_out
+    assert str(other.resolve()) in err_out
+
+
+@pytest.mark.parametrize("where", ["same", "subdir"])
+def test_log_of_same_project_relays(repo, tmp_path, capsys, where):
+    scwd = repo
+    if where == "subdir":
+        scwd = repo / "sub"
+        scwd.mkdir()
+    log = _codex_log(tmp_path / "rollout.jsonl", str(scwd))
+    rc, launched = _run_log_watch(repo, log)
+    assert rc == 0 and len(launched) == 1
+    assert "different project" not in capsys.readouterr().err
+
+
+def test_log_without_cwd_relays(repo, tmp_path, capsys):
+    log = _codex_log(tmp_path / "rollout.jsonl", None)
+    rc, launched = _run_log_watch(repo, log)
+    assert rc == 0 and len(launched) == 1
+
+
+def test_adapter_polling_session_of_other_project_is_refused(repo, tmp_path, monkeypatch, capsys):
+    other = _git_repo(tmp_path / "project-a")
+    ev = LimitEvent(agent="claude", message="You've hit your session limit")
+    sess = Session(agent="claude", session_id="s1", cwd=str(other), limit_events=[ev])
+    monkeypatch.setattr(watch, "get_adapter", lambda n, root=None: FakeAdapter([sess]))
+    launched: list = []
+    args = parse("--agent", "claude", "--once", "--on-limit", "switch", "--to", "codex",
+                 "--cwd", str(repo))  # fmt: skip
+    rc = watch.run(args, which=which_all, runner=lambda a, c: launched.append(a) or 0)
+    assert rc == 1 and launched == []
+    assert "--force" in capsys.readouterr().err

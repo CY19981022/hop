@@ -33,7 +33,7 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
 - **源 agent**（`--from`）：你要读取其会话的 agent（Claude Code、Codex CLI、Gemini CLI、OpenCode）。
 - **目标 agent**（`--to`）：接手工作的 agent。
-- **交接包**：`<repo>/.hop/pack-<UTC 时间戳>.md`（给下一个 agent 读）和 `.json`（给工具用，
+- **交接包**：`<repo>/.hop/pack-<精确到微秒的 UTC 时间戳>.md`（给下一个 agent 读）和 `.json`（给工具用，
   schema 见 [`schemas/handoff-pack.schema.json`](../schemas/handoff-pack.schema.json)）。
   `.hop/` 内含内容为 `*` 的 `.gitignore`，不会被误提交。
 - **仅仓库交接包**（`--no-session`）：只由 git 构建，**现在即可用**。
@@ -52,7 +52,7 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 生成交接包。
 
 ```
-hop pack [--cwd DIR] [--from AGENT [--session ID] | --no-session] [--to AGENT]
+hop pack [--cwd DIR] [--from AGENT [--session ID] [--force] | --no-session] [--to AGENT]
          [--out DIR] [--format md|json|both] [--stdout] [--no-redact]
          [--rerun-tests [CMD]] [--rerun-timeout SEC] [--max-tokens N]
 ```
@@ -62,6 +62,7 @@ hop pack [--cwd DIR] [--from AGENT [--session ID] | --no-session] [--to AGENT]
 | `--cwd DIR` | 要打包的仓库/工作区（默认当前目录） |
 | `--from AGENT` | 读取该 agent 在 `--cwd` 下最新的会话 |
 | `--session ID` | 指定会话 id，而非最新的（需配合 `--from`；适配器也接受唯一前缀） |
+| `--force` | 即使会话属于与 `--cwd` 不同的项目，也照样使用。不加时，`hop pack` 和 `hop resume` 会拒绝这类会话，以退出码 1 结束，且不写交接包（项目指目录所在 git 仓库的顶层）。加了 `--force` 时，`hop pack` 和 `hop resume` 仍会使用这个会话，并在 stderr 打印警告。`hop resume --pack` 对交接包里记录的 `cwd` 做同样的检查，检查不通过时不启动接手者；`hop watch` 在日志模式下有自己的 `--force`。只要是 `--force` 让不匹配的会话或交接包通过了检查，Hop 都会打印警告 |
 | `--no-session` | 只打包仓库状态：`git status`、相对 HEAD 的 `git diff`、最近提交；不读任何 agent 文件 |
 | `--to AGENT` | 预期的目标 agent，写入交接包头部 |
 | `--out DIR` | 输出目录（默认 `<cwd>/.hop`） |
@@ -91,12 +92,12 @@ hop pack --from codex --session <id>      # 指定某个会话
 打包，然后在同一工作区启动目标 agent。
 
 ```
-hop resume --to AGENT|auto [--cwd DIR] [--from AGENT [--session ID] | --no-session] [--prefer LIST]
+hop resume --to AGENT|auto [--cwd DIR] [--from AGENT [--session ID] [--force] | --no-session] [--prefer LIST]
            [--mode interactive|exec] [--pack FILE] [--dry-run]
            [--rerun-tests [CMD]] [--rerun-timeout SEC] [--max-tokens N] [-- AGENT_ARGS...]
 ```
 
-来源参数与 `pack` 相同（`--cwd`、`--from`、`--session`、`--no-session`）。它会把脱敏后的交接包写入 `<cwd>/.hop/`
+来源参数与 `pack` 相同（`--cwd`、`--from`、`--session`、`--force`、`--no-session`）。它会把脱敏后的交接包写入 `<cwd>/.hop/`
 （或复用 `--pack`），打印 `pack: <路径>`、`target: <agent>` 和 `launch: <命令>`，然后以 `cwd` 为工作目录执行该命令。
 这里**没有** `--out`、`--format`、`--stdout`、`--no-redact`。
 
@@ -108,7 +109,7 @@ hop resume --to AGENT|auto [--cwd DIR] [--from AGENT [--session ID] | --no-sessi
 | `--to auto` | 按偏好顺序选第一个满足以下条件的 agent：不是源 agent、已安装（在 `PATH` 上）、未在 `<cwd>/.hop/limits.json` 中被标记为受限。都不满足时退出码为 1 |
 | `--prefer LIST` | `auto` 的偏好顺序，逗号分隔（默认：`$HOP_PREFER`，否则 `claude,codex,gemini,opencode`）。未知名称会被忽略 |
 | `--mode interactive\|exec` | `interactive`（默认）启动 agent 的交互界面；`exec` 以非交互的一次性方式运行 |
-| `--pack FILE` | 复用已有交接包（`hop pack` 写出的 `.md` 或 `.json`），不再重新构建。与 `--pack` 同用时 `--rerun-tests` 会被忽略 |
+| `--pack FILE` | 复用已有交接包（`hop pack` 写出的 `.md` 或 `.json`），不再重新构建。与 `--pack` 同用时 `--rerun-tests` 会被忽略。如果交接包里的 `cwd` 属于与 `--cwd` 不同的项目，`hop resume` 以退出码 1 结束，不启动接手者；加 `--force` 则打印警告并继续 |
 | `--dry-run` | 写出交接包并打印命令，不启动 |
 | `--rerun-tests [CMD]` | **现在**重跑测试套件，把新结果写进交接包（**会执行项目代码**）；`CMD` 可覆盖自动识别的命令 |
 | `--rerun-timeout SEC` | `--rerun-tests` 的超时秒数（默认 300） |
@@ -145,7 +146,7 @@ hop resume --from claude --to codex --mode exec   # 非交互的一次性运行
 
 ```
 hop watch [--agent AGENT] [--to AGENT|auto] [--prefer LIST] [--mode interactive|exec]
-          [--target-arg ARG] [--on-limit prompt|switch|pack] [--once] [--log FILE]
+          [--target-arg ARG] [--on-limit prompt|switch|pack] [--once] [--log FILE] [--force]
           [--interval SEC] [--max-hops N] [--cooldown SEC] [--kill-grace SEC] [--cwd DIR]
           [--rerun-tests [CMD]] [--rerun-timeout SEC] [--max-tokens N] [-- CMD...]
 ```
@@ -191,7 +192,16 @@ Hop 会把受限的 agent 记入 `<cwd>/.hop/limits.json`（带上它的重置�
 | `--kill-grace SEC` | 包裹模式：停止受限子进程时，SIGTERM 与 SIGKILL 之间的秒数（默认 3） |
 | `--once` | 只检查一次并退出——退出码见下表 |
 | `--cwd DIR` | 仓库/工作区（默认当前目录） |
+| `--force` | 日志模式：即使被监视的会话属于与 `--cwd` 不同的项目，也照样接力（见下面的"项目检查"） |
 | `--rerun-tests`、`--rerun-timeout`、`--max-tokens` | 同 `hop pack` / `hop resume` |
+
+#### 项目检查
+
+在**日志模式**下，检测到限额后、生成交接包之前，`hop watch` 会比较被监视会话所属的项目和 `--cwd`（项目指 git 仓库的顶层）。
+会话的目录来自适配器；用了 `--log FILE` 时则从日志本身读取（Claude 的 `cwd`、Codex 的 `session_meta.payload.cwd`、
+OpenCode 的 `directory`、Gemini 同级的 `.project_root` 文件）。两者不同且没有 `--force` 时，Hop 打印一条以
+`No pack written, no agent launched.` 结尾的错误，并以退出码 1 结束。加了 `--force` 则打印警告并接力。
+如果日志里没有记录目录，就无从比较，检查视为通过。包裹模式（`-- CMD`）不做这项检查。
 
 #### 防止循环
 
@@ -223,6 +233,9 @@ relay' exit 1 instead of 0"。
 * 检测依赖对已知限额消息的文本/结构化匹配，属于尽力而为；新的措辞可能漏掉。
 * 根据终端输出重建的交接包，比根据 agent 会话日志构建的要单薄。
 * Hop 只启动你已经登录过的 CLI，不读取也不写入凭据。
+* **无人值守的连续切换还在实验阶段。** 使用 `--on-limit switch` 时（尤其是包裹模式下，目标 agent 也会被包裹），
+  Hop 会不经询问就切换 agent。依赖接手者之前，请先人工核对它写出的交接包；默认的 `--on-limit prompt`
+  在 stdin 是终端时会先询问你。
 
 ```bash
 hop watch -- claude                                   # 包裹：在监视下运行 claude，遇到限额时询问
@@ -443,11 +456,36 @@ Markdown 章节顺序是契约的一部分。**第一节是 `Next steps`**，其
   引用名、日期和说明，最新的 5 条还附 diff 统计。不包含 stash 的 diff 本身。
 - **`Conversation tail`** 按字符预算（6,000 字符）截取，不再是固定的消息条数。用户发言优先获得预算，每条最多
   保留 1,500 字符；assistant、tool、system 消息压缩到 300 字符。
+- **最新指令。** Hop 查找最近一轮改变方向的用户发言：*暂停*（pause、stop working、don't edit any files、read-only；
+  暂停、先别改、不要修改文件）、*改方向*（instead、never mind、change of plan；改做、换个思路、算了），
+  或解除先前暂停的*继续/恢复*（go ahead、resume、you can edit again；继续实现、恢复）。如果最近一轮这类发言是继续/恢复，
+  就不显示任何指令。否则这一轮存为 `latest_instruction`，并在 `## Next steps` 最前面加粗显示：
+  `**最新指令 / Latest instruction** (user turn N) - this overrides every earlier plan, ...`。
+  与它冲突的旧的下一步会加上前缀 `[superseded by the latest instruction] `，并移到列表末尾：暂停时，是涉及编辑、实现或提交的步骤；
+  改方向时，是所有旧步骤。第一轮用户发言（任务本身）不会被当作指令，由 Hop 交接启动的会话除外。
+  识别是启发式的：可能漏掉某条指令，也可能把不是指令的发言误判为指令。
+- **多跳交接。** 如果会话是由 `hop resume` / `hop watch` 启动的，它的第一条用户消息是 Hop 自己的启动提示
+  （"First read the Hop handoff pack at ..."）。Hop 能识别这条提示，不会把它当作目标、决策、用户发言、尾部消息或最新指令。
+  上一份包（parent pack）是提示里指名的那份；如果找不到这个文件，Hop 退回使用 `<cwd>/.hop/` 里最新的 `pack-*.json`，并加一条 warning。
+  JSON 里的 `parent_pack` 就是这份包的路径。
+  goal：只要读到了上一份包，goal 一律用上一份包的。会话 title 和后来的真人消息都不会替换它；这些真人消息照常进入
+  `User messages`，如果其中有改方向的（`改做 X`、`instead do X`），会作为最新指令排到 `## Next steps` 最前面，但不改 goal。
+  上一份包缺失、损坏，或者它的 goal 为空时，退回用本会话提取的 goal，提取时排除启动提示本身，以及由启动提示生成的会话 title。
+  另外还从上一份包继承：
+  - `decisions` 和 `failed_attempts`：与本会话的合并、去重，各最多 12 条（超出时丢弃上一份包里最早的条目）；
+  - `last_test_run`：仅当本会话没有测试结果时；
+  - `next_steps`：仅当本会话没有下一步时。如果当前包最终没有最新指令，随这些步骤继承来的
+    `[superseded by the latest instruction] ` 前缀会被去掉，原先被降级的步骤回到列表前面（两组各自保持在上一份包 JSON 里的顺序）；
+    如果仍有最新指令生效，每个这样的步骤只保留一个前缀，不会叠加；
+  - `latest_instruction`：仅当除启动提示外本会话没有任何用户发言时（只要有新的用户发言，就以本会话为准）。
+  上一份包缺失或损坏时只加一条 warning。
+- **文件名。** 交接包写成 `pack-<UTC 日期>T<时间>-<微秒>Z.md` / `.json`，例如 `pack-20261208T093000-123456Z.md`。
+  这一对文件以排他方式创建，名称冲突时加 `-2`、`-3`……后缀，因此不会覆盖已有的交接包。
 - `created_at` 使用 UTC 时钟，或 `SOURCE_DATE_EPOCH` 指定的时间（见[环境变量](#环境变量)）。
 
 每次写出的交接包是两个文件：`.md` 给 agent 读，`.json` 给工具用。
 JSON 版本的键：`schema_version`、`hop_version`、`created_at`、`source_agent`、`target_agent`、`session_id`、
-`cwd`、`facts`、`git`、`files_touched`、`last_test_run`、`recent_messages`、`user_messages`、`limit_event`、
+`cwd`、`parent_pack`、`facts`、`git`、`files_touched`、`last_test_run`、`recent_messages`、`user_messages`、`latest_instruction`、`limit_event`、
 `redactions`、`warnings`；使用方必须忽略未知键。完整契约见 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 ## 排错

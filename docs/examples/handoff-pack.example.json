@@ -6,6 +6,7 @@
   "target_agent": "codex",
   "session_id": "3f2a9c1e-7b64-4d0a-9a51-0c1d2e3f4a5b",
   "cwd": "/home/dev/acme-todo",
+  "parent_pack": null,
   "facts": {
     "goal": "The test test_parse_due_date in tests/test_parser.py fails when the date has a timezone offset like 2026-12-07T09:00:00+08:00. Fix the parser in todo/parser.py without breaking the other tests.",
     "decisions": [
@@ -173,6 +174,7 @@
       "timestamp": null
     }
   ],
+  "latest_instruction": null,
   "limit_event": {
     "agent": "claude",
     "message": "You've hit your session limit · resets 5:20pm (Asia/Shanghai)",

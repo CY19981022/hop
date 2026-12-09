@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -352,3 +353,61 @@ def test_pack_options_mapping():
     )
     o = resume.pack_options(p.parse_args(["--to", "codex", "--rerun-tests", "pytest -q"]))
     assert o["rerun_tests"] == "pytest -q" and o["rerun_timeout"] == 300.0
+
+
+# --------------------------------------------------------------------------- pack from another project
+
+
+def _other_repo(tmp_path: Path) -> Path:
+    other = tmp_path / "project-b"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=other, check=True)
+    return other
+
+
+def _pack_of(repo: Path, capsys) -> Path:
+    assert main(["pack", "--no-session", "--cwd", str(repo)]) == 0
+    capsys.readouterr()
+    return next((repo / ".hop").glob("pack-*.json"))
+
+
+def test_resume_pack_from_other_project_is_refused(repo, tmp_path, monkeypatch, capsys):
+    pack = _pack_of(repo, capsys)
+    other = _other_repo(tmp_path)
+    bindir = make_bin(tmp_path, ["codex"])
+    fake_path(monkeypatch, bindir)
+    rc = main(["resume", "--pack", str(pack), "--to", "codex", "--cwd", str(other)])
+    err_out = capsys.readouterr().err
+    assert rc == 1
+    assert calls(bindir, "codex") == []
+    assert str(repo.resolve()) in err_out and str(other.resolve()) in err_out
+    assert "--force" in err_out
+
+
+def test_resume_pack_from_other_project_with_force_launches_and_warns(
+    repo, tmp_path, monkeypatch, capsys
+):
+    pack = _pack_of(repo, capsys)
+    other = _other_repo(tmp_path)
+    bindir = make_bin(tmp_path, ["codex"])
+    fake_path(monkeypatch, bindir)
+    rc = main(["resume", "--pack", str(pack), "--to", "codex", "--force", "--cwd", str(other)])
+    err_out = capsys.readouterr().err
+    assert rc == 0
+    assert len(calls(bindir, "codex")) == 1
+    assert "warning" in err_out and "--force" in err_out
+    assert str(repo.resolve()) in err_out and str(other.resolve()) in err_out
+
+
+@pytest.mark.parametrize("subdir", [False, True])
+def test_resume_pack_same_project_launches(repo, tmp_path, monkeypatch, capsys, subdir):
+    pack = _pack_of(repo, capsys)
+    bindir = make_bin(tmp_path, ["codex"])
+    fake_path(monkeypatch, bindir)
+    cwd = repo
+    if subdir:
+        cwd = repo / "sub" / "dir"
+        cwd.mkdir(parents=True)
+    assert main(["resume", "--pack", str(pack), "--to", "codex", "--cwd", str(cwd)]) == 0
+    assert len(calls(bindir, "codex")) == 1
+    assert "warning" not in capsys.readouterr().err

@@ -73,16 +73,24 @@ Adapter obligations: timestamps RFC 3339 (UTC where the source allows); `text` i
 
 ```
 HandoffPack(schema_version, hop_version, created_at, source_agent|None, target_agent|None,
-            session_id|None, cwd,
+            session_id|None, cwd, parent_pack|None,
             facts: SessionFacts(goal, decisions[], failed_attempts[], next_steps[], open_questions[]),
             git: GitState(is_repo, root, branch, head, upstream, ahead, behind, dirty, status[], diff_stat,
                           diff, diff_truncated, recent_commits[], worktree, error, operation?, withheld_paths[],
                           stashes[GitStash(ref, message, date?, stat)]),
             files_touched[], last_test_run|None, recent_messages[],
-            user_messages[UserTurn(turn, text, timestamp?)], limit_event|None,
+            user_messages[UserTurn(turn, text, timestamp?)], latest_instruction: UserTurn|None,
+            limit_event|None,
             redactions: RedactionReport(count, kinds{}), warnings[])
 ```
 
+* `parent_pack`: path of the pack this one continues (multi-hop handoff; the builder inherits
+  goal / last test run / constraints from it). `latest_instruction`: the newest user turn that
+  changes direction (pause, stop, do not edit, do X instead); when set it overrides older plans and
+  is rendered at the top of `## Next steps`. Both are free text and go through `redact_pack`.
+* **Project guard:** `load_source_session` refuses (exit 1) a session whose `cwd` is a different
+  project (git top level) than `--cwd`; `resume --pack` does the same for `pack.cwd`. `--force`
+  (shared source argument) overrides. Helper: `hop.commands._common.same_project`.
 * JSON Schema: `schemas/handoff-pack.schema.json`, **generated** (`python scripts/gen_schema.py`) and
   checked by `tests/test_model.py::test_checked_in_schema_is_current`.
 * Markdown rendering: `hop.pack.render_markdown(pack)`; section order is part of the contract

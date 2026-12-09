@@ -24,6 +24,8 @@ from hop.commands._common import (
     add_source_arguments,
     err,
     load_source_session,
+    project_mismatch_error,
+    same_project,
 )
 from hop.launch import (
     MODES,
@@ -264,6 +266,17 @@ def run(
             return EXIT_ERROR
         source = existing[1].source_agent
         limit_ev = existing[1].limit_event
+        pack_cwd = existing[1].cwd
+        if not same_project(pack_cwd, cwd):
+            msg = project_mismatch_error(f"handoff pack {args.pack}", pack_cwd, cwd)
+            if not getattr(args, "force", False):
+                err(msg)
+                return EXIT_ERROR
+            print(
+                f"hop: warning: handoff pack {args.pack} belongs to {pack_cwd}, but the current "
+                f"project is {cwd}; using it here because of --force",
+                file=sys.stderr,
+            )
     else:
         session, rc = load_source_session(args)
         if rc is not None:

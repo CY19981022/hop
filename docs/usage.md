@@ -35,7 +35,7 @@ Verify: `hop --version`, then `hop doctor`.
 
 - **Source agent** (`--from`): the agent whose session you read (Claude Code, Codex CLI, Gemini CLI, OpenCode).
 - **Target agent** (`--to`): the agent you hand over to.
-- **Pack**: `<repo>/.hop/pack-<UTC timestamp>.md` (for the next agent) and `.json` (for tools, schema in
+- **Pack**: `<repo>/.hop/pack-<UTC timestamp to the microsecond>.md` (for the next agent) and `.json` (for tools, schema in
   [`schemas/handoff-pack.schema.json`](../schemas/handoff-pack.schema.json)). `.hop/` contains a `.gitignore`
   with `*`, so packs are never committed by accident.
 - **Repo-only pack** (`--no-session`): built from git alone. **Works today.**
@@ -55,7 +55,7 @@ Global: `hop --version`, `hop --help`, `hop <command> --help`. Running `hop` wit
 Build a handoff pack.
 
 ```
-hop pack [--cwd DIR] [--from AGENT [--session ID] | --no-session] [--to AGENT]
+hop pack [--cwd DIR] [--from AGENT [--session ID] [--force] | --no-session] [--to AGENT]
          [--out DIR] [--format md|json|both] [--stdout] [--no-redact]
          [--rerun-tests [CMD]] [--rerun-timeout SEC] [--max-tokens N]
 ```
@@ -65,6 +65,7 @@ hop pack [--cwd DIR] [--from AGENT [--session ID] | --no-session] [--to AGENT]
 | `--cwd DIR` | repo/worktree to pack (default: current directory) |
 | `--from AGENT` | read the newest session for `--cwd` from this agent |
 | `--session ID` | a specific session id instead of the newest (with `--from`; adapters also accept a unique prefix) |
+| `--force` | use a session even when it belongs to a different project than `--cwd`. Without it, `hop pack` and `hop resume` refuse such a session with exit 1, before writing a pack (the project is the git top level of the directory). With `--force`, `hop pack` and `hop resume` use the session anyway and print a warning on stderr. `hop resume --pack` applies the same check to the `cwd` stored in the pack and does not launch the target agent when it fails; `hop watch` has its own `--force` for log mode. Whenever `--force` lets a mismatched session or pack through, Hop prints a warning |
 | `--no-session` | repo state only: `git status`, `git diff` vs HEAD, recent commits; reads no agent files |
 | `--to AGENT` | intended target; recorded in the pack header |
 | `--out DIR` | output directory (default `<cwd>/.hop`) |
@@ -95,12 +96,12 @@ Untracked files are listed in the pack but their content is **not** included.
 Pack, then start the target agent in the same worktree.
 
 ```
-hop resume --to AGENT|auto [--cwd DIR] [--from AGENT [--session ID] | --no-session] [--prefer LIST]
+hop resume --to AGENT|auto [--cwd DIR] [--from AGENT [--session ID] [--force] | --no-session] [--prefer LIST]
            [--mode interactive|exec] [--pack FILE] [--dry-run]
            [--rerun-tests [CMD]] [--rerun-timeout SEC] [--max-tokens N] [-- AGENT_ARGS...]
 ```
 
-It takes the same source flags as `pack` (`--cwd`, `--from`, `--session`, `--no-session`), builds a redacted pack
+It takes the same source flags as `pack` (`--cwd`, `--from`, `--session`, `--force`, `--no-session`), builds a redacted pack
 into `<cwd>/.hop/` (or reuses `--pack`), prints `pack: <path>`, `target: <agent>` and `launch: <command>`, then
 runs the command with `cwd` as working directory. `--out`, `--format`, `--stdout` and `--no-redact` are **not**
 available here.
@@ -114,7 +115,7 @@ the `.json` twin is still written next to it in `.hop/`.
 | `--to auto` | pick the first agent in the preference order that is not the source agent, is installed (on `PATH`) and is not marked limited in `<cwd>/.hop/limits.json`. If none qualifies, Hop exits 1 |
 | `--prefer LIST` | comma-separated preference order for `auto` (default: `$HOP_PREFER`, else `claude,codex,gemini,opencode`). Unknown names are ignored |
 | `--mode interactive\|exec` | `interactive` (default) starts the agent's TUI; `exec` runs it non-interactively as a one-shot |
-| `--pack FILE` | reuse an existing pack (`.md` or `.json` written by `hop pack`) instead of building one. `--rerun-tests` is ignored with `--pack` |
+| `--pack FILE` | reuse an existing pack (`.md` or `.json` written by `hop pack`) instead of building one. `--rerun-tests` is ignored with `--pack`. If the pack's `cwd` belongs to a different project than `--cwd`, `hop resume` exits 1 without launching the target agent, unless `--force` is given (then it warns and continues) |
 | `--dry-run` | write the pack and print the command; do not launch |
 | `--rerun-tests [CMD]` | re-run the test suite **now** and record the fresh result in the pack (**executes project code**); `CMD` overrides the auto-detected command |
 | `--rerun-timeout SEC` | timeout for `--rerun-tests` (default 300) |
@@ -153,7 +154,7 @@ Detect that an agent hit its usage limit and hand off to another agent - automat
 
 ```
 hop watch [--agent AGENT] [--to AGENT|auto] [--prefer LIST] [--mode interactive|exec]
-          [--target-arg ARG] [--on-limit prompt|switch|pack] [--once] [--log FILE]
+          [--target-arg ARG] [--on-limit prompt|switch|pack] [--once] [--log FILE] [--force]
           [--interval SEC] [--max-hops N] [--cooldown SEC] [--kill-grace SEC] [--cwd DIR]
           [--rerun-tests [CMD]] [--rerun-timeout SEC] [--max-tokens N] [-- CMD...]
 ```
@@ -200,7 +201,18 @@ In **wrapper** mode the target is itself run wrapped, so a chain such as claude 
 | `--kill-grace SEC` | wrapper mode: seconds between SIGTERM and SIGKILL when stopping the limited child (default 3) |
 | `--once` | check once and exit - see the exit codes below |
 | `--cwd DIR` | repo/worktree (default: current directory) |
+| `--force` | log mode: relay even when the watched session belongs to a different project than `--cwd` (see *Project check* below) |
 | `--rerun-tests`, `--rerun-timeout`, `--max-tokens` | same as `hop pack` / `hop resume` |
+
+#### Project check
+
+In **log mode**, before building the pack for a detected limit, `hop watch` compares the project of the
+watched session with `--cwd` (the project is the git top level). The session's directory comes from the
+adapter, or, with `--log FILE`, from the log itself (Claude `cwd`, Codex `session_meta.payload.cwd`,
+OpenCode `directory`, Gemini's sibling `.project_root` file). If they differ and `--force` is not given,
+Hop prints an error ending in `No pack written, no agent launched.` and exits 1. With `--force` it prints a
+warning and relays. If the log records no directory, there is nothing to compare and the check passes.
+Wrapper mode (`-- CMD`) does not run this check.
 
 #### Loop protection
 
@@ -233,6 +245,9 @@ relay' exit 1 instead of 0".
 * Detection is best-effort text/structured matching of known limit messages; a new wording may be missed.
 * A pack reconstructed from terminal output is thinner than one built from the agent's session log.
 * Hop only starts CLIs you are already logged in to; it never reads or writes credentials.
+* **Unattended chained handoffs are experimental.** With `--on-limit switch` (especially in wrapper mode,
+  where the target is wrapped again), Hop switches agents without asking you. Review the pack it writes
+  before you rely on the next agent; the default `--on-limit prompt` asks first when stdin is a terminal.
 
 ```bash
 hop watch -- claude                                   # wrapper: run claude under watch, ask on a limit
@@ -466,12 +481,47 @@ footer reports redactions and an estimated size. Some sections appear only when 
 - **`Conversation tail`** is chosen by a character budget (6,000 characters) instead of a fixed number of
   messages. User turns get the budget first and are kept up to 1,500 characters each; assistant, tool and
   system messages are compressed to 300 characters.
+- **Latest instruction.** Hop looks for the newest user turn that changes direction: a *pause* (pause,
+  stop working, don't edit any files, read-only; 暂停, 先别改, 不要修改文件), a *redirect* (instead, never
+  mind, change of plan; 改做, 换个思路, 算了), or a *resume* that lifts an earlier pause (go ahead, resume,
+  you can edit again; 继续实现, 恢复). If the newest such turn is a resume, nothing is shown. Otherwise the
+  turn is stored as `latest_instruction` and shown in bold at the top of `## Next steps`:
+  `**最新指令 / Latest instruction** (user turn N) - this overrides every earlier plan, ...`. Older next
+  steps that conflict with it get the prefix `[superseded by the latest instruction] ` and move to the end
+  of the list: for a pause, steps that edit, implement or commit; for a redirect, every older step. The
+  first user turn (the task itself) is never an instruction, except in a session started by a Hop handoff.
+  Detection is heuristic: it can miss an instruction or pick a turn that is not one.
+- **Multi-hop handoffs.** If the session was started by `hop resume` / `hop watch`, its first user message
+  is Hop's own bootstrap prompt ("First read the Hop handoff pack at ..."). Hop recognises that prompt and
+  does not use it as the goal, a decision, a user turn, a tail message or the latest instruction. The
+  parent pack is the one named in the prompt; if that file is not found, Hop falls back to the newest
+  `pack-*.json` in `<cwd>/.hop/` and adds a warning. `parent_pack` in the JSON is the path of that pack.
+  The goal: when the parent pack is read, the goal is always the parent's. The session title and later
+  human user turns never replace it; those turns still go to `User messages`, and if one of them changes
+  direction (`改做 X`, `instead do X`) it becomes the latest instruction at the top of `## Next steps`,
+  without changing the goal. If the parent pack is missing or damaged, or its goal is empty, the goal
+  falls back to the one extracted from this session, excluding the bootstrap prompt itself and a session
+  title derived from it.
+  Also inherited from the parent:
+  - `decisions` and `failed_attempts`: merged with this session's, deduplicated, at most 12 each (if more,
+    the oldest entries from the parent are dropped);
+  - `last_test_run`: only if this session has no test result;
+  - `next_steps`: only if this session has none. If this pack ends up with no latest instruction, a
+    `[superseded by the latest instruction] ` prefix inherited with those steps is removed, and the
+    formerly demoted steps go back to the front of the list (each group keeps its order in the parent's
+    JSON); if an instruction is still in force, each such step keeps exactly one prefix, never stacked;
+  - `latest_instruction`: only if, apart from the bootstrap prompt, there is no user turn in this session
+    (any new user turn means this session decides).
+  A missing or damaged parent pack only adds a warning.
+- **File names.** Packs are written as `pack-<UTC date>T<time>-<microseconds>Z.md` / `.json`, e.g.
+  `pack-20261208T093000-123456Z.md`. The pair is created exclusively, and on a name collision a `-2`,
+  `-3`, ... suffix is added, so an existing pack is never overwritten.
 - `created_at` uses the UTC clock, or the time given by `SOURCE_DATE_EPOCH` (see
   [Environment variables](#environment-variables)).
 
 Each written pack is two files: `.md` for the agent and `.json` for tools. The JSON twin has the keys `schema_version`,
-`hop_version`, `created_at`, `source_agent`, `target_agent`, `session_id`, `cwd`, `facts`, `git`,
-`files_touched`, `last_test_run`, `recent_messages`, `user_messages`, `limit_event`, `redactions`, `warnings`. Consumers must
+`hop_version`, `created_at`, `source_agent`, `target_agent`, `session_id`, `cwd`, `parent_pack`, `facts`, `git`,
+`files_touched`, `last_test_run`, `recent_messages`, `user_messages`, `latest_instruction`, `limit_event`, `redactions`, `warnings`. Consumers must
 ignore unknown keys. Full contract: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Troubleshooting
