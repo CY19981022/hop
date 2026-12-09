@@ -216,7 +216,8 @@ the wrapped agent.
 Hop also checks known working-directory options before launching a child, including Codex `-C` /
 `--cd` and OpenCode `--dir`. The check needs a directory from the option, the adapter, or the log.
 A project mismatch exits with code 1 and prevents the fallback launch. With `--force`, Hop warns
-and continues.
+and continues. In `--on-limit pack` mode, Hop checks the source and writes its pack without launching
+the fallback.
 
 #### Loop protection
 

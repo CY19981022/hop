@@ -178,3 +178,20 @@ def test_inherited_latest_instruction_is_redacted(repo):
     assert GH not in blob and "[REDACTED:github-token]" in pack_b.latest_instruction.text
     d = pack_b.to_dict()
     jsonschema.validate(d, SCHEMA)
+
+
+@pytest.mark.parametrize(
+    ("follow_up", "paused"),
+    [
+        ("The staging service will resume at noon.", True),
+        ("测试服务已经恢复。", True),
+        ("Do not resume yet.", True),
+        ("Please continue.", False),
+        ("Continue.", False),
+        ("继续吧", False),
+    ],
+)
+def test_only_an_explicit_resume_lifts_an_inherited_pause(repo, follow_up, paused):
+    _, md_a, _ = _pack_a(repo)
+    result = build_pack(repo, _continuation(repo, md_a, msg("user", follow_up)))
+    assert (result.latest_instruction is not None) == paused

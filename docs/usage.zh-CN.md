@@ -204,7 +204,7 @@ Hop 会把受限的 agent 记入 `<cwd>/.hop/limits.json`（带上它的重置�
 
 启动 agent 前，Hop 也会检查已支持的工作目录参数，包括 Codex 的 `-C` / `--cd` 和 OpenCode 的 `--dir`。
 目录信息可以来自参数、适配器或日志。项目不一致时，Hop 以退出码 1 结束并阻止接力。显式加
-`--force` 时，Hop 会打印警告后继续。
+`--force` 时，Hop 会打印警告后继续。`--on-limit pack` 模式只检查来源项目并写包，不启动接手者。
 
 #### 防止循环
 

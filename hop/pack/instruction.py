@@ -47,6 +47,7 @@ _PAUSE = re.compile(
     rf"""(?ix)
     \bpause\b(?!\s*\()
     | \bhold\s+off\b
+    | \b(?:don'?t|do\s+not)\s+(?:resume|continue|proceed)\b
     | \bstop\b(?=\s*(?:$|[.!?,;:]|(?:{_WORK_WORDS})))
     | \b(?:don'?t|do\s+not|never|no\s+more)\s+(?:{_EDIT_VERBS})\s+{_EDIT_OBJECT}\b
     | \b(?:don'?t|do\s+not|never)\s+(?:{_EDIT_VERBS})\s*(?:$|[.!?,;:])
@@ -76,12 +77,16 @@ _REDIRECT = re.compile(
 )
 _RESUME = re.compile(
     r"""(?ix)
-    \b(?:go\s+ahead|carry\s+on|resume|proceed
-        | you\s+(?:can|may)\s+(?:now\s+)?(?:edit|modify|change|continue|proceed|resume|start)
-        | (?:continue|resume)\s+(?:with\s+)?(?:the\s+)?(?:implementation|work|editing|coding|changes|task|plan)
-    )\b
-    | ^(?:continue|继续(?:吧|下去)?)\s*[.!。！]?$
-    | 恢复 | 继续(?:实现|做|修改|改|执行|开发|干|任务) | 可以(?:改|修改|开始|继续|动手)了? | 开始(?:实现|修改|吧)
+    ^(?:please\s+|(?:can|could|would|will)\s+you\s+)?(?:
+        (?:go\s+ahead|carry\s+on|resume|proceed|continue)\b
+        | you\s+(?:can|may)\s+(?:now\s+)?(?:edit|modify|change|continue|proceed|resume|start)\b
+    )
+    | ^(?:请|现在|那就)?\s*(?:
+        (?:恢复|继续)(?:实现|做|修改|改|执行|开发|干|任务|工作)
+        | (?:恢复|继续)(?:吧|下去)?\s*[.!。！]?$
+        | 可以(?:改|修改|开始|继续|动手)了?
+        | 开始(?:实现|修改|吧)
+    )
     """
 )
 

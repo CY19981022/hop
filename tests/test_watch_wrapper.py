@@ -464,3 +464,46 @@ def test_wrapper_rejects_a_fallback_to_another_project(repo, bindir, capsys):
     assert not list((repo / ".hop").glob("pack-*.json"))
     assert LimitState.for_cwd(repo).relays == []
     assert "--force" in capsys.readouterr().err
+
+
+def test_declared_wrapper_agent_enables_its_working_directory_check(repo, bindir):
+    other = repo.parent / (repo.name + "-outside")
+    other.mkdir()
+    make_agent(bindir, "codex", limit=True)
+    (bindir / "codex").rename(bindir / "codex-wrapper")
+    make_agent(bindir, "claude", limit=False)
+    opts = [
+        "watch",
+        "--agent",
+        "codex",
+        "--cwd",
+        str(repo),
+        "--to",
+        "claude",
+        "--on-limit",
+        "switch",
+    ]
+    assert main([*opts, "--", "codex-wrapper", "--cd", str(other)]) == 1
+    assert not calls(bindir, "codex") and not calls(bindir, "claude")
+
+
+def test_pack_only_still_packs_when_the_unused_fallback_selects_another_directory(repo, bindir):
+    other = repo.parent / (repo.name + "-outside")
+    other.mkdir()
+    make_agent(bindir, "claude", limit=True)
+    make_agent(bindir, "codex", limit=False)
+    args = [
+        "watch",
+        "--cwd",
+        str(repo),
+        "--on-limit",
+        "pack",
+        "--to",
+        "codex",
+        f"--target-arg=--cd={other}",
+        "--",
+        "claude",
+    ]
+    assert main(args) == 0
+    assert len(list((repo / ".hop").glob("pack-*.json"))) == 1
+    assert not calls(bindir, "codex")

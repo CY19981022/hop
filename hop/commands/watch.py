@@ -437,7 +437,9 @@ def _handle_limit(ctx: Ctx, source: str | None, ev: LimitEvent, session: Session
     extra = list(a.target_arg)
     if extra[:1] == ["--"]:
         extra = extra[1:]  # `--target-arg -- --model x` style: drop the separator
-    target_cwd = agent_project_directory(target, extra, ctx.cwd, force=a.force)
+    target_cwd = ctx.cwd
+    if a.on_limit != "pack":
+        target_cwd = agent_project_directory(target, extra, ctx.cwd, force=a.force)
     md, _pack = prepare_handoff(ctx.cwd, session, target, pack_opts=pack_options(a))
     print(f"hop: pack: {md}", file=sys.stderr)
     if target is None:
@@ -471,9 +473,7 @@ def _wrapper(ctx: Ctx, command: list[str]) -> int:
     if argv is None:
         err(f"{command[0]!r} not found on PATH")
         return EXIT_ERROR
-    source_cwd = agent_project_directory(
-        agent_from_command(argv), argv[1:], ctx.cwd, force=ctx.args.force
-    )
+    source_cwd = agent_project_directory(agent, argv[1:], ctx.cwd, force=ctx.args.force)
     bootstrap = None
     while True:
         started = datetime.now(timezone.utc).replace(microsecond=0)
