@@ -75,18 +75,28 @@ _REDIRECT = re.compile(
     | 取消(?:这个|该)?(?:任务|修改|实现)|转而|变更方案
     """
 )
+_RESUME_EDIT = (
+    rf"(?:{_EDIT_VERBS})(?:\s+(?:the\s+|these\s+|those\s+)?"
+    r"(?:files?|code|changes|implementation|patch|tests?))?"
+)
+_RESUME_WORK = (
+    r"(?:go\s+ahead|carry\s+on|resume|proceed|continue)"
+    r"(?:\s+(?:with\s+)?(?:the\s+)?(?:implementation|work|coding|editing|changes)"
+    rf"|\s+(?:and\s+)?{_RESUME_EDIT})?"
+)
+_RESUME_ZH = (
+    r"(?:(?:恢复|继续)(?:实现|做|修改|改|执行|开发|干|任务|工作)?(?:吧|下去|了)?"
+    r"|可以(?:改|修改|开始|继续|动手)了?|开始(?:实现|修改|吧))"
+)
+# An affirmative to resume coding must match the entire sentence. A request to continue a review
+# or an instruction that takes effect later leaves the current pause in force.
 _RESUME = re.compile(
-    r"""(?ix)
-    ^(?:please\s+|(?:can|could|would|will)\s+you\s+)?(?:
-        (?:go\s+ahead|carry\s+on|resume|proceed|continue)\b
-        | you\s+(?:can|may)\s+(?:now\s+)?(?:edit|modify|change|continue|proceed|resume|start)\b
-    )
-    | ^(?:请|现在|那就)?\s*(?:
-        (?:恢复|继续)(?:实现|做|修改|改|执行|开发|干|任务|工作)
-        | (?:恢复|继续)(?:吧|下去)?\s*[.!。！]?$
-        | 可以(?:改|修改|开始|继续|动手)了?
-        | 开始(?:实现|修改|吧)
-    )
+    rf"""(?ix)
+    ^(?:(?:ok(?:ay)?|sure|yes)[,，]\s*)?(?:please\s+|(?:can|could|would|will)\s+you\s+)?
+    (?:{_RESUME_WORK}|you\s+(?:can|may)\s+(?:now\s+)?(?:{_RESUME_WORK}|{_RESUME_EDIT}))
+    (?:\s+(?:now|again|please))*\s*[.!?]?$
+    | ^(?:好(?:的)?[,，]\s*)?(?:请|现在|那就)?\s*{_RESUME_ZH}
+      (?:[,，]\s*{_RESUME_ZH})*\s*[.!。！]?$
     """
 )
 

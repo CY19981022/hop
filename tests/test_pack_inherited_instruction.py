@@ -186,12 +186,26 @@ def test_inherited_latest_instruction_is_redacted(repo):
         ("The staging service will resume at noon.", True),
         ("测试服务已经恢复。", True),
         ("Do not resume yet.", True),
+        ("Could you continue explaining the log output?", True),
+        ("Please continue the read-only review.", True),
+        ("Please resume only after I approve the audit.", True),
+        ("Please continue with the implementation after I approve.", True),
+        ("继续实现前先等我确认。", True),
+        ("Please continue with the implementation.", False),
         ("Please continue.", False),
         ("Continue.", False),
         ("继续吧", False),
+        ("好的，继续实现吧", False),
     ],
 )
 def test_only_an_explicit_resume_lifts_an_inherited_pause(repo, follow_up, paused):
     _, md_a, _ = _pack_a(repo)
     result = build_pack(repo, _continuation(repo, md_a, msg("user", follow_up)))
     assert (result.latest_instruction is not None) == paused
+    assert (
+        any(
+            step.startswith("[superseded by the latest instruction]")
+            for step in result.facts.next_steps
+        )
+        == paused
+    )
