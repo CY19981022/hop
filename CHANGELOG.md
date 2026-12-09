@@ -63,7 +63,7 @@ versioning: [SemVer](https://semver.org/) (pre-1.0: minor versions may break thi
 - `--force` and a same-project guard: `hop pack` and `hop resume` refuse (exit 1) a session whose `cwd`
   belongs to a different project (git top level) than `--cwd`; `hop resume --pack` refuses a pack whose
   `cwd` belongs to another project; `hop watch` in log mode (adapter polling or `--log FILE`) refuses to
-  relay such a session, and prints `No pack written, no agent launched.`. `--force` overrides the check
+  relay such a session, and prints `No pack written, no fallback agent launched.`. `--force` overrides the check
   in all of these cases (`hop pack`, `hop resume`, `hop resume --pack`, `hop watch`), and each of them
   prints a warning when it continues because of `--force`.
 - Latest user instruction (`latest_instruction`): Hop finds the newest user turn that changes direction
@@ -72,8 +72,9 @@ versioning: [SemVer](https://semver.org/) (pre-1.0: minor versions may break thi
   conflict with it are prefixed `[superseded by the latest instruction] ` and moved to the end. Detection is
   heuristic and can miss or misjudge a turn.
 - Multi-hop handoffs (`parent_pack`): when a session starts with Hop's own bootstrap prompt, the prompt is
-  not treated as the user's goal; the parent pack is the one named in the prompt, or, if that file is not
-  found, the newest `pack-*.json` in `<cwd>/.hop/` (with a warning). When the parent pack is read, the
+  not treated as the user's goal; the parent pack is the one named in the prompt (if that file is not
+  found, nothing is inherited and a warning is added; Hop no longer falls back to the newest
+  `pack-*.json` in `<cwd>/.hop/`, which could belong to another task). When the parent pack is read, the
   goal is always the parent's: the session title and later human user turns never replace it. Later
   human turns still go to `User messages`, and a direction change among them (`改做 X`, `instead do X`)
   becomes the latest instruction at the top of `## Next steps` without changing the goal. If the parent
@@ -83,10 +84,18 @@ versioning: [SemVer](https://semver.org/) (pre-1.0: minor versions may break thi
   prefix inherited with them is removed and the formerly demoted steps go back to the front; if an
   instruction is still in force, each such step keeps exactly one prefix. From the parent Hop also
   inherits: decisions and failed attempts (merged and deduplicated, at most 12 each); `last_test_run` only if this
-  session has no test result; `next_steps` only if this session has none; and `latest_instruction` if,
-  apart from the bootstrap prompt, no user said anything in this session.
+  session has no test result; `next_steps` only if this session has none; and `latest_instruction` until
+  this session records a new direction (a pause, a redirect, or an explicit resume); an ordinary
+  follow-up question leaves the inherited instruction active.
 
 ### Changed
+- Follow-up handoff fixes: a pack given by a relative path to `hop resume --pack` is made absolute, so the
+  receiving agent can open it even when it runs in another directory. Both `hop watch` modes and MCP
+  `hop_pack` check that the session belongs to the current project (`--force` / MCP `force: true`
+  overrides with a warning), `hop watch` also checks Codex `-C` / `--cd` and OpenCode `--dir`
+  working-directory overrides before launching, and `hop watch --log FILE` uses the session of that file.
+  Multi-hop handoffs inherit only the parent pack named in the launch prompt. A pause is kept across
+  handoffs until the user explicitly asks to resume implementation.
 - Markdown pack: **`## Next steps` is now the first section**.
 - `hop pack` always writes **and prints** both `.md` and `.json`; `--format` only affects `--stdout`.
 - Pack: the `Conversation tail` is chosen by a character budget (6,000 characters) instead of a fixed number of
