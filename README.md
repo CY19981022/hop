@@ -42,8 +42,13 @@ Without a session (`hop pack --no-session`) you still get a useful cold-start pa
 Requires Python ≥ 3.10 and `git`. Hop has **no runtime dependencies** (standard library only).
 
 ```bash
-# Not on PyPI yet (TODO: update when published). Install from a clone:
-git clone https://github.com/CY19981022/hop && cd hop      # TODO: confirm the public repo URL
+# Not on PyPI yet. Install the latest main straight from GitHub:
+pipx install git+https://github.com/CY19981022/hop
+# Upgrade later to the newest main:
+pipx install --force git+https://github.com/CY19981022/hop
+
+# Or install from a clone:
+git clone https://github.com/CY19981022/hop && cd hop
 
 pipx install .            # isolated, puts `hop` on PATH
 uv tool install .         # same, with uv

@@ -38,8 +38,13 @@ git 此刻的真实状态、最近一次测试结果、已经试过且失败的�
 需要 Python ≥ 3.10 和 `git`。Hop **没有任何运行时依赖**（只用标准库）。
 
 ```bash
-# 尚未发布到 PyPI（TODO：发布后更新）。先从仓库克隆安装：
-git clone https://github.com/CY19981022/hop && cd hop      # TODO：确认公开仓库地址
+# 尚未发布到 PyPI。直接从 GitHub 安装最新 main：
+pipx install git+https://github.com/CY19981022/hop
+# 之后升级到最新 main：
+pipx install --force git+https://github.com/CY19981022/hop
+
+# 或者从克隆安装：
+git clone https://github.com/CY19981022/hop && cd hop
 
 pipx install .            # 隔离安装，hop 命令进入 PATH
 uv tool install .         # 同上，使用 uv
